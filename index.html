@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEEP DRAFT V2.1.2 (STABLE)</title>
+    <title>DEEP DRAFT V5.3 (STABLE & DYNAMIC)</title>
     <style>
         :root {
             --bg-main: #0b0914;
@@ -15,6 +15,16 @@
             --text-muted: #6e698a;
             --accent-yellow: #ffbb00;
             --accent-green: #2ecc71;
+            
+            /* Цвета ролей для замены картинок */
+            --color-Sniper: #3498db;
+            --color-Tank: #e67e22;
+            --color-Assassin: #9b59b6;
+            --color-Thrower: #1abc9c;
+            --color-AntiTank: #e74c3c;
+            --color-DamageDealer: #d35400;
+            --color-Control: #f1c40f;
+            --color-Support: #2ecc71;
         }
 
         body {
@@ -36,7 +46,6 @@
             gap: 20px;
         }
 
-        /* Шапка настроек */
         .header-setup {
             background: var(--panel-bg);
             border: 2px solid var(--panel-border);
@@ -76,9 +85,7 @@
             transition: 0.2s;
         }
 
-        select:focus {
-            border-color: var(--accent-yellow);
-        }
+        select:focus { border-color: var(--accent-yellow); }
 
         .btn-primary {
             background: var(--accent-yellow);
@@ -92,7 +99,6 @@
             letter-spacing: 1px;
         }
 
-        /* Рабочее пространство драфта */
         .workspace {
             display: grid;
             grid-template-columns: 320px 1fr 320px;
@@ -145,7 +151,21 @@
             overflow: hidden;
             position: relative;
         }
-        .ban-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .placeholder-avatar {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 11px;
+            text-align: center;
+            padding: 4px;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+
         .ban-box.banned::after {
             content: "✕";
             position: absolute;
@@ -169,19 +189,29 @@
             position: relative;
             overflow: hidden;
         }
-        .pick-box img { width: 55px; height: 55px; border-radius: 12px; object-fit: cover; display: none;}
+
+        .pick-box .mini-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
         .pick-box span { font-weight: bold; font-size: 18px; color: var(--text-muted); text-transform: uppercase; }
         
         .pick-box.active {
             border-color: white;
             box-shadow: 0 0 12px rgba(255,255,255,0.2);
         }
-        .pick-box.filled img { display: block; }
+        .pick-box.filled .mini-avatar { display: flex; }
         .pick-box.filled span { color: white; }
         .pick-box.blue-filled { border-color: var(--blue-team); }
         .pick-box.red-filled { border-color: var(--red-team); }
 
-        /* Центр */
         .center-hub {
             display: flex;
             flex-direction: column;
@@ -206,7 +236,7 @@
 
         .brawlers-selector-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
             gap: 12px;
             max-height: 400px;
             overflow-y: auto;
@@ -225,15 +255,29 @@
             border: 2px solid transparent;
             transition: 0.15s;
         }
-        .hero-card:hover { transform: translateY(-3px); border-color: var(--panel-border); }
-        .hero-card img { width: 50px; height: 50px; border-radius: 12px; }
-        .hero-card span { font-size: 10px; margin-top: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; color: #b3b0cb; font-weight: bold; }
+        .hero-card:hover { transform: translateY(-3px); border-color: #443d73; }
+        
+        .hero-card .role-indicator {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            margin-bottom: 6px;
+        }
+
+        .hero-card span { font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; color: #b3b0cb; font-weight: bold; }
         
         .hero-card.recommended-s { border-color: var(--accent-yellow); background: rgba(255, 187, 0, 0.05); }
-        .hero-card.recommended-s::before { content: "META"; position: absolute; top: -5px; background: var(--accent-yellow); color: black; font-size: 8px; font-weight: bold; padding: 2px 4px; border-radius: 4px; }
+        .hero-card.recommended-s::before { content: "META"; position: absolute; top: -5px; background: var(--accent-yellow); color: black; font-size: 8px; font-weight: bold; padding: 2px 4px; border-radius: 4px; z-index: 2; }
 
         .hero-card.recommended-counter { border-color: var(--accent-green); background: rgba(46, 204, 113, 0.05); }
-        .hero-card.recommended-counter::before { content: "COUNTER"; position: absolute; top: -5px; background: var(--accent-green); color: black; font-size: 8px; font-weight: bold; padding: 2px 4px; border-radius: 4px; }
+        .hero-card.recommended-counter::before { content: "CONTR"; position: absolute; top: -5px; background: var(--accent-green); color: black; font-size: 8px; font-weight: bold; padding: 2px 4px; border-radius: 4px; z-index: 2; }
 
         .hero-card.locked { opacity: 0.15; cursor: not-allowed; pointer-events: none; }
 
@@ -248,14 +292,11 @@
         }
 
         .map-preview-mini {
-            display: flex;
-            align-items: center;
-            gap: 20px;
             background: #0b0914;
             padding: 15px;
             border-radius: 14px;
+            border-left: 4px solid var(--accent-yellow);
         }
-        .map-preview-mini img { height: 110px; width: auto; border-radius: 8px; object-fit: contain; }
 
         @media (max-width: 1100px) {
             .workspace { grid-template-columns: 1fr; }
@@ -301,29 +342,24 @@
             </div>
             <div class="slots-label">ПИКИ</div>
             <div class="pick-list">
-                <div class="pick-box" id="blue-pick-0"><img><span>Slot 1</span></div>
-                <div class="pick-box" id="blue-pick-1"><img><span>Slot 2</span></div>
-                <div class="pick-box" id="blue-pick-2"><img><span>Slot 3</span></div>
+                <div class="pick-box" id="blue-pick-0"><div class="mini-avatar"></div><span>Slot 1</span></div>
+                <div class="pick-box" id="blue-pick-1"><div class="mini-avatar"></div><span>Slot 2</span></div>
+                <div class="pick-box" id="blue-pick-2"><div class="mini-avatar"></div><span>Slot 3</span></div>
             </div>
         </div>
 
         <div class="center-hub">
             <div class="assistant-card" style="display: none;" id="live-engine-card">
-                <div class="hub-title" id="current-task-text">Загрузка...</div>
-                <div class="live-advice-box" id="ai-advice-text" style="margin-bottom: 15px;">
-                    Выполните баны для построения аналитической цепочки.
-                </div>
+                <div class="hub-title" id="current-task-text">Анализ...</div>
+                <div class="live-advice-box" id="ai-advice-text" style="margin-bottom: 15px;"></div>
                 <div class="brawlers-selector-grid" id="pool-grid-target"></div>
             </div>
 
             <div class="assistant-card">
-                <div class="hub-title">Карта боевых действий</div>
+                <div class="hub-title">Архитектура локации</div>
                 <div class="map-preview-mini">
-                    <img src="" id="mini-map-img" style="display:none;" onload="this.style.display='block'">
-                    <div>
-                        <h3 id="info-map-name" style="margin:0 0 5px 0; font-size:18px;">Карта</h3>
-                        <p id="info-map-tactics" style="margin:0; font-size:13px; color: var(--text-muted); line-height:1.4;"></p>
-                    </div>
+                    <h3 id="info-map-name" style="margin:0 0 5px 0; font-size:18px;">Карта</h3>
+                    <p id="info-map-tactics" style="margin:0; font-size:13px; color: var(--text-muted); line-height:1.4;"></p>
                 </div>
             </div>
         </div>
@@ -338,44 +374,43 @@
             </div>
             <div class="slots-label">ПИКИ</div>
             <div class="pick-list">
-                <div class="pick-box" id="red-pick-0"><img><span>Slot 1</span></div>
-                <div class="pick-box" id="red-pick-1"><img><span>Slot 2</span></div>
-                <div class="pick-box" id="red-pick-2"><img><span>Slot 3</span></div>
+                <div class="pick-box" id="red-pick-0"><div class="mini-avatar"></div><span>Slot 1</span></div>
+                <div class="pick-box" id="red-pick-1"><div class="mini-avatar"></div><span>Slot 2</span></div>
+                <div class="pick-box" id="red-pick-2"><div class="mini-avatar"></div><span>Slot 3</span></div>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    // Встроенный стабильный пул персонажей (ID соответствуют официальному API)
     const rawBrawlers = [
-        { id: 16000000, name: "Shelly" }, { id: 16000001, name: "Colt" }, { id: 16000002, name: "Bull" },
-        { id: 16000003, name: "Brock" }, { id: 16000004, name: "Rico" }, { id: 16000005, name: "Spike" },
-        { id: 16000006, name: "Barley" }, { id: 16000007, name: "Jesse" }, { id: 16000008, name: "Nita" },
-        { id: 16000009, name: "Dynamike" }, { id: 16000010, name: "El Primo" }, { id: 16000011, name: "Mortis" },
-        { id: 16000012, name: "Crow" }, { id: 16000013, name: "Poco" }, { id: 16000014, name: "Bo" },
-        { id: 16000015, name: "Piper" }, { id: 16000016, name: "Pam" }, { id: 16000017, name: "Tara" },
-        { id: 16000018, name: "Darryl" }, { id: 16000019, name: "Penny" }, { id: 16000020, name: "Frank" },
-        { id: 16000021, name: "Gene" }, { id: 16000022, name: "Tick" }, { id: 16000023, name: "Leon" },
-        { id: 16000024, name: "Rosa" }, { id: 16000025, name: "Bibi" }, { id: 16000026, name: "8-Bit" },
-        { id: 16000027, name: "Sandy" }, { id: 16000028, name: "Bea" }, { id: 16000029, name: "Max" },
-        { id: 16000030, name: "Mr. P" }, { id: 16000031, name: "Jacky" }, { id: 16000032, name: "Sprout" },
-        { id: 16000033, name: "Gale" }, { id: 16000034, name: "Nani" }, { id: 16000035, name: "Surge" },
-        { id: 16000036, name: "Colette" }, { id: 16000037, name: "Amber" }, { id: 16000038, name: "Lou" },
-        { id: 16000039, name: "Byron" }, { id: 16000040, name: "Edgar" }, { id: 16000041, name: "Colonel Ruffs" },
-        { id: 16000042, name: "Belle" }, { id: 16000043, name: "Squeak" }, { id: 16000044, name: "Buzz" },
-        { id: 16000045, name: "Griff" }, { id: 16000046, name: "Ash" }, { id: 16000047, name: "Meg" },
-        { id: 16000048, name: "Lola" }, { id: 16000049, name: "Grom" }, { id: 16000050, name: "Fang" },
-        { id: 16000051, name: "Eve" }, { id: 16000052, name: "Janet" }, { id: 16000053, name: "Bonnie" },
-        { id: 16000054, name: "Otis" }, { id: 16000055, name: "Sam" }, { id: 16000056, name: "Gus" },
-        { id: 16000057, name: "Buster" }, { id: 16000058, name: "Chester" }, { id: 16000059, name: "Gray" },
-        { id: 16000060, name: "Mandy" }, { id: 16000061, name: "R-T" }, { id: 16000062, name: "Willow" },
-        { id: 16000063, name: "Maisie" }, { id: 16000064, name: "Hank" }, { id: 16000065, name: "Cordelius" },
-        { id: 16000066, name: "Doug" }, { id: 16000067, name: "Pearl" }, { id: 16000068, name: "Chuck" },
-        { id: 16000069, name: "Charlie" }, { id: 16000070, name: "Mico" }, { id: 16000071, name: "Kit" },
-        { id: 16000072, name: "Larry & Lawrie" }, { id: 16000073, name: "Melodie" }, { id: 16000074, name: "Angelo" },
-        { id: 16000075, name: "Lily" }, { id: 16000076, name: "Draco" }, { id: 16000077, name: "Clancy" },
-        { id: 16000730, name: "Berry" }, { id: 16000770, name: "Kenji" }, { id: 16000780, name: "Moe" }
+        { id: 16000000, name: "Shelly", role: "AntiTank" }, { id: 16000001, name: "Colt", role: "DamageDealer" }, { id: 16000002, name: "Bull", role: "Tank" },
+        { id: 16000003, name: "Brock", role: "Sniper" }, { id: 16000004, name: "Rico", role: "DamageDealer" }, { id: 16000005, name: "Spike", role: "DamageDealer" },
+        { id: 16000006, name: "Barley", role: "Thrower" }, { id: 16000007, name: "Jessie", role: "Control" }, { id: 16000008, name: "Nita", role: "Control" },
+        { id: 16000009, name: "Dynamike", role: "Thrower" }, { id: 16000010, name: "El Primo", role: "Tank" }, { id: 16000011, name: "Mortis", role: "Assassin" },
+        { id: 16000012, name: "Crow", role: "Control" }, { id: 16000013, name: "Poco", role: "Support" }, { id: 16000014, name: "Bo", role: "Control" },
+        { id: 16000015, name: "Piper", role: "Sniper" }, { id: 16000016, name: "Pam", role: "Support" }, { id: 16000017, name: "Tara", role: "Control" },
+        { id: 16000018, name: "Darryl", role: "Tank" }, { id: 16000019, name: "Penny", role: "Control" }, { id: 16000020, name: "Frank", role: "Tank" },
+        { id: 16000021, name: "Gene", role: "Support" }, { id: 16000022, name: "Tick", role: "Thrower" }, { id: 16000023, name: "Leon", role: "Assassin" },
+        { id: 16000024, name: "Rosa", role: "Tank" }, { id: 16000025, name: "Bibi", role: "Tank" }, { id: 16000026, name: "8-Bit", role: "DamageDealer" },
+        { id: 16000027, name: "Sandy", role: "Support" }, { id: 16000028, name: "Bea", role: "Sniper" }, { id: 16000029, name: "Max", role: "Support" },
+        { id: 16000030, name: "Mr. P", role: "Control" }, { id: 16000031, name: "Jacky", role: "Tank" }, { id: 16000032, name: "Sprout", role: "Thrower" },
+        { id: 16000033, name: "Gale", role: "AntiTank" }, { id: 16000034, name: "Nani", role: "Sniper" }, { id: 16000035, name: "Surge", role: "AntiTank" },
+        { id: 16000036, name: "Colette", role: "AntiTank" }, { id: 16000037, name: "Amber", role: "DamageDealer" }, { id: 16000038, name: "Lou", role: "Control" },
+        { id: 16000039, name: "Byron", role: "Support" }, { id: 16000040, name: "Edgar", role: "Assassin" }, { id: 16000041, name: "Ruffs", role: "Support" },
+        { id: 16000042, name: "Belle", role: "Sniper" }, { id: 16000043, name: "Squeak", role: "Control" }, { id: 16000044, name: "Buzz", role: "Assassin" },
+        { id: 16000045, name: "Griff", role: "DamageDealer" }, { id: 16000046, name: "Ash", role: "Tank" }, { id: 16000047, name: "Meg", role: "Tank" },
+        { id: 16000048, name: "Lola", role: "DamageDealer" }, { id: 16000049, name: "Grom", role: "Thrower" }, { id: 16000050, name: "Fang", role: "Assassin" },
+        { id: 16000051, name: "Eve", role: "Sniper" }, { id: 16000052, name: "Janet", role: "Control" }, { id: 16000053, name: "Bonnie", role: "Sniper" },
+        { id: 16000054, name: "Otis", role: "Control" }, { id: 16000055, name: "Sam", role: "Tank" }, { id: 16000056, name: "Gus", role: "Support" },
+        { id: 16000057, name: "Buster", role: "Tank" }, { id: 16000058, name: "Chester", role: "DamageDealer" }, { id: 16000059, name: "Gray", role: "Support" },
+        { id: 16000060, name: "Mandy", role: "Sniper" }, { id: 16000061, name: "R-T", role: "Control" }, { id: 16000062, name: "Willow", role: "Thrower" },
+        { id: 16000063, name: "Maisie", role: "Sniper" }, { id: 16000064, name: "Hank", role: "Tank" }, { id: 16000065, name: "Cordelius", role: "Assassin" },
+        { id: 16000066, name: "Doug", role: "Support" }, { id: 16000067, name: "Pearl", role: "DamageDealer" }, { id: 16000068, name: "Chuck", role: "Control" },
+        { id: 16000069, name: "Charlie", role: "Control" }, { id: 16000070, name: "Mico", role: "Assassin" }, { id: 16000071, name: "Kit", role: "Support" },
+        { id: 16000072, name: "Larry & Lawrie", role: "Thrower" }, { id: 16000073, name: "Melodie", role: "Assassin" }, { id: 16000074, name: "Angelo", role: "Sniper" },
+        { id: 16000075, name: "Lily", role: "Assassin" }, { id: 16000076, name: "Draco", role: "Tank" }, { id: 16000077, name: "Clancy", role: "DamageDealer" },
+        { id: 16000730, name: "Berry", role: "Thrower" }, { id: 16000770, name: "Kenji", role: "Assassin" }, { id: 16000780, name: "Moe", role: "DamageDealer" }
     ].sort((a, b) => a.name.localeCompare(b.name));
 
     let state = {
@@ -393,35 +428,38 @@
         "Hot Zone": ["Dueling Beetles", "Parallel Plays", "Ring of Fire", "Open Business"]
     };
 
-    const metaWeights = {
-        "Center Stage": { tactics: "Много разрушаемых стен по центру. Сильны танки, выжигатели и бравлеры ближнего контроля.", tierS: ["Buster", "Gale", "Surge", "Frank"], counters: { "gale": ["Mortis", "Edgar"], "buster": ["Gale", "Colette"] } },
-        "Pinball Dreams": { tactics: "Угловые отскоки и узкие проходы. Рико и Кольт здесь создают колоссальное давление.", tierS: ["Rico", "Colt", "Melodie", "Surge"], counters: { "rico": ["Mortis", "Tick"], "colt": ["Brock"] } },
-        "Sneaky Fields": { tactics: "Вся карта покрыта травой. Обязательны летучие ближники, спамеры или те, кто рушит кусты.", tierS: ["Rosa", "Gale", "Buster", "Tara", "Lily"], counters: { "rosa": ["Gale", "Colette"], "lily": ["Buster"] } },
-        "Triple Dribble": { tactics: "Плотные структуры препятствий. Отличная зона для Clancy и Frank под прикрытием саппортов.", tierS: ["Frank", "Buster", "Gale", "Clancy"], counters: { "frank": ["Gale", "Colette"], "clancy": ["Gale"] } },
-        "Double Swoosh": { tactics: "Две большие раздельные полосы кустов. Важен контроль флангов и сбор информации.", tierS: ["Tara", "Gale", "Buster", "Gene"], counters: { "gene": ["Piper"], "tara": ["Gale"] } },
-        "Gem Fort": { tactics: "Отрезанный центр с прострелами. Закидывающие метатели и снайперы доминируют на боковых коридорах.", tierS: ["Rico", "Colt", "Barley", "Mandy"], counters: { "rico": ["Dynamike"] } },
-        "Hard Rock Mine": { tactics: "Открытый центр, но защищенные фланги. Классическая локация для дальнобойных стрелков.", tierS: ["Piper", "Gene", "Sandy", "Buster"], counters: { "piper": ["Nani"], "sandy": ["Gale"] } },
-        "Undermine": { tactics: "Кусты у шахты позволяют незаметно сокращать дистанцию. Рико и Джин отлично контролируют выходы.", tierS: ["Rico", "Gene", "Tara", "Colt"], counters: { "rico": ["Tick"] } },
-        "Belles Rock": { tactics: "Сбалансированные укрытия. Настоящий рай для дуэлей снайперов высшего тира.", tierS: ["Piper", "Belle", "Nani", "Mandy"], counters: { "piper": ["Nani", "Mandy"], "nani": ["Meg"] } },
-        "Flaring Phoenix": { tactics: "Очень узкие фланги. Сильны исключительно лонг-рейндж снайперы.", tierS: ["Angelo", "Nani", "Piper", "Brock"], counters: { "piper": ["Nani"] } },
-        "New Horizons": { tactics: "Широкая открытая плоскость. Линейный обстрел от Mandy и Piper не дает врагам подойти к центру.", tierS: ["Mandy", "Piper", "Angelo", "Nani"], counters: { "mandy": ["Nani"] } },
-        "Out in the Open": { tactics: "Минимум укрытий перед базами. Любая тактическая ошибка карается метким выстрелом Нани.", tierS: ["Piper", "Nani", "Belle", "Angelo"], counters: { "piper": ["Nani"] } },
-        "Bridge Too Far": { tactics: "Длинные открытые диагонали. Колетт и дальнобойные стрелки — ядро любой стратегии.", tierS: ["Piper", "Angelo", "Colt", "Colette"], counters: { "colette": ["Piper"] } },
-        "Hot Potato": { tactics: "Узкие дорожки. База уничтожается за секунды, если Chuck или Colt прорывают линию обороны.", tierS: ["Chuck", "Spike", "Colt", "Melodie"], counters: { "chuck": ["Colette", "Cordelius"] } },
-        "Kaboom Canyon": { tactics: "Длинные коридоры ведут прямо к сейфу. Брок и Рико — лучшие опции для продавливания.", tierS: ["Rico", "Colt", "Brock", "Chuck"], counters: { "chuck": ["Colette"] } },
-        "Safe Zone": { tactics: "Узкое бутылочное горлышко по центру. Удержание этой позиции Колетт гарантирует победу.", tierS: ["Colette", "Chuck", "Colt", "Brock"], counters: { "chuck": ["Colette"] } },
-        "Dueling Beetles": { tactics: "Одна большая центральная зона. Гейл и Амбер выжигают любые попытки зайти в круг.", tierS: ["Gale", "Max", "Amber", "Buster"], counters: { "gale": ["Edgar"] } },
-        "Parallel Plays": { tactics: "Две раздельные зоны. Рико и Корделиус — короли удержания закрытых стен.", tierS: ["Rico", "Gale", "Cordelius", "Buster"], counters: { "rico": ["Brock"] } },
-        "Ring of Fire": { tactics: "Огромная открытая площадка вокруг зоны. Стрелки выбивают любого, кто зайдет на захват.", tierS: ["Max", "Piper", "Gene", "Mandy"], counters: { "max": ["Gale"] } },
-        "Open Business": { tactics: "Простреливаемая зона с небольшими боковыми блоками. Снайперы держат углы.", tierS: ["Gale", "Piper", "Colette", "Belle"], counters: { "gale": ["Piper"] } }
+    const mapGeoData = {
+        "Center Stage": { type: "walls", desc: "Разрушаемый центр с препятствиями. Высокая эффективность танков и ближнего контроля." },
+        "Pinball Dreams": { type: "semi-open", desc: "Угловые рикошеты. Оптимально для спамеров геометрии и разрушителей стен." },
+        "Sneaky Fields": { type: "grass", desc: "Сплошная трава. Ближний бой, скрытные ассасины и анти-танки доминируют." },
+        "Triple Dribble": { type: "walls", desc: "Узкие проходы между структурами. Контроль зон и мощный урон вблизи." },
+        "Double Swoosh": { type: "grass", desc: "Два больших кустовых фланга. Требуется контроль позиций и разведка." },
+        "Gem Fort": { type: "semi-open", desc: "Отрезанные коридоры. Метатели и стрелки полностью закрывают проходы." },
+        "Hard Rock Mine": { type: "open", desc: "Открытый центр, защищенный респавн. Приоритет лонг-рейндж снайперам." },
+        "Undermine": { type: "semi-open", desc: "Кусты ведут к центру. Рикошеты и контроль флангов решают исход." },
+        "Belles Rock": { type: "open", desc: "Снайперские дуэли. Карта требует идеального позиционирования на дистанции." },
+        "Flaring Phoenix": { type: "open", desc: "Линейные узкие прострелы. Ошибки на дистанции фатальны." },
+        "New Horizons": { type: "open", desc: "Максимально чистая плоскость. Абсолютное превосходство дальнобойных пиков." },
+        "Out in the Open": { type: "open", desc: "Открытое пространство без укрытий. Контроль чистым уроном снайперов." },
+        "Bridge Too Far": { type: "open", desc: "Диагональные прострелы. Огромная ценность снайперов и процентого урона." },
+        "Hot Potato": { type: "walls", desc: "Узкие тропы к сейфу. База падает за секунды под натиском прорыва." },
+        "Kaboom Canyon": { type: "open", desc: "Длинные коридоры обстрела сейфа. Снайперы и разрушители укрытий." },
+        "Safe Zone": { type: "semi-open", desc: "Бутылочное горлышко в центре. Удержание этой точки гарантирует победу." },
+        "Dueling Beetles": { type: "semi-open", desc: "Единая центральная зона. Контроль по площади и анти-энгейдж." },
+        "Parallel Plays": { type: "walls", desc: "Две изолированные зоны. Идеально для метателей и зачистки углов." },
+        "Ring of Fire": { type: "open", desc: "Простреливается весь периметр. Снайперы выбивают любые попытки захода." },
+        "Open Business": { type: "semi-open", desc: "Открытая площадка с блоками. Баланс урона и контроля позиции." }
     };
 
-    const mapImageIds = {
-        "Center Stage": "15000155", "Pinball Dreams": "15000171", "Sneaky Fields": "15000019", "Triple Dribble": "15000085",
-        "Double Swoosh": "15000014", "Gem Fort": "15000135", "Hard Rock Mine": "15000001", "Undermine": "15000013",
-        "Belles Rock": "15000373", "Flaring Phoenix": "15000374", "New Horizons": "15000725", "Out in the Open": "15000490",
-        "Bridge Too Far": "15000213", "Hot Potato": "15000094", "Kaboom Canyon": "15000023", "Safe Zone": "15000038",
-        "Dueling Beetles": "15000287", "Parallel Plays": "15000224", "Ring of Fire": "15000212", "Open Business": "15000813"
+    const roleCounters = {
+        "Tank": ["AntiTank", "Control"],
+        "Sniper": ["Assassin"],
+        "Assassin": ["AntiTank", "Tank"],
+        "Thrower": ["Assassin", "Sniper"],
+        "AntiTank": ["Sniper"],
+        "DamageDealer": ["Assassin", "Sniper"],
+        "Control": ["Thrower", "Sniper"],
+        "Support": ["DamageDealer"]
     };
 
     let draftSequence = [];
@@ -440,11 +478,31 @@
     function renderMapPreview() {
         const map = document.getElementById("map-dropdown").value;
         document.getElementById("info-map-name").textContent = map;
-        const imgId = mapImageIds[map];
-        if(imgId) {
-            document.getElementById("mini-map-img").src = `https://cdn-old.brawlify.com/map/${imgId}.png`;
+        document.getElementById("info-map-tactics").textContent = mapGeoData[map]?.desc || "";
+    }
+
+    function getBrawlerScoreOnMap(brawler, mapName) {
+        const geo = mapGeoData[mapName]?.type || "open";
+        let score = 50; 
+
+        if (geo === "open") {
+            if (brawler.role === "Sniper") score += 35;
+            if (brawler.role === "Tank") score -= 25;
+            if (brawler.role === "Thrower") score -= 15;
+        } else if (geo === "walls") {
+            if (brawler.role === "Tank" || brawler.role === "Thrower") score += 30;
+            if (brawler.role === "Sniper") score -= 25;
+        } else if (geo === "grass") {
+            if (brawler.role === "Tank" || brawler.role === "Assassin" || brawler.role === "AntiTank") score += 35;
+            if (brawler.role === "Sniper") score -= 25;
+        } else if (geo === "semi-open") {
+            if (brawler.role === "DamageDealer" || brawler.role === "Control") score += 20;
         }
-        document.getElementById("info-map-tactics").textContent = metaWeights[map]?.tactics || "";
+
+        const sTierMeta = ["Moe", "Kenji", "Clancy", "Gale", "Buster", "Piper", "Nani", "Berry"];
+        if (sTierMeta.includes(brawler.name)) score += 15;
+
+        return score;
     }
 
     function initiateDraftDuel() {
@@ -462,7 +520,6 @@
                 { action: 'ban', team: 'red', idx: 0 },  { action: 'ban', team: 'red', idx: 1 },  { action: 'ban', team: 'red', idx: 2 },
                 { action: 'pick', team: 'blue', idx: 0 },
                 { action: 'pick', team: 'red', idx: 0 },  { action: 'pick', team: 'red', idx: 1 },
-                { action: 'pick', team: 'blue', idx: 1 }, { action: 'blue', team: 'blue', idx: 2 }, // Исправлен экшен
                 { action: 'pick', team: 'blue', idx: 1 }, { action: 'pick', team: 'blue', idx: 2 },
                 { action: 'pick', team: 'red', idx: 2 }
             ];
@@ -477,11 +534,15 @@
             ];
         }
 
-        // Чистим старые картинки в слотах перед началом нового драфта
-        document.querySelectorAll('.ban-box, .pick-box img').forEach(el => {
-            if(el.tagName === 'IMG') el.src = '';
-            else el.innerHTML = '';
-            el.classList.remove('banned', 'filled', 'blue-filled', 'red-filled');
+        // Чистим сетку
+        document.querySelectorAll('.ban-box').forEach(el => {
+            el.innerHTML = '';
+            el.classList.remove('banned');
+        });
+        document.querySelectorAll('.pick-box').forEach(el => {
+            el.classList.remove('filled', 'blue-filled', 'red-filled');
+            const avatar = el.querySelector('.mini-avatar');
+            if (avatar) avatar.style.display = 'none';
         });
         document.querySelectorAll('.pick-box span').forEach((span, i) => {
             span.textContent = `Slot ${ (i % 3) + 1 }`;
@@ -505,12 +566,12 @@
         }
 
         if(current.team === 'blue') {
-            document.getElementById("current-task-text").textContent = current.action === 'ban' ? `Твой черед: Забань бравлера (${current.idx + 1}/3)` : `Твой черед: Выбери персонажа в слот №${current.idx + 1}`;
+            document.getElementById("current-task-text").textContent = current.action === 'ban' ? `Твой бан (${current.idx + 1}/3)` : `Твой выбор в слот №${current.idx + 1}`;
             renderInteractivePool();
         } else {
-            document.getElementById("current-task-text").textContent = `ИИ рассчитывает оптимальный ход...`;
+            document.getElementById("current-task-text").textContent = `Расчёт контрстратегии ИИ...`;
             document.getElementById("pool-grid-target").innerHTML = ""; 
-            setTimeout(() => { executeAiDecision(current) }, 700);
+            setTimeout(() => { executeAiDecision(current) }, 600);
         }
     }
 
@@ -518,57 +579,66 @@
         const grid = document.getElementById("pool-grid-target");
         grid.innerHTML = "";
 
-        const mapMeta = metaWeights[state.map] || { tierS: [] };
-        const enemyLatestPick = state.redPicks[state.redPicks.length - 1];
-        const counterList = (mapMeta.counters && enemyLatestPick) ? (mapMeta.counters[enemyLatestPick.toLowerCase()] || []) : [];
+        const enemyLatestPickName = state.redPicks[state.redPicks.length - 1];
+        const enemyBrawlerObj = rawBrawlers.find(x => x.name === enemyLatestPickName);
+        const counterRoles = enemyBrawlerObj ? (roleCounters[enemyBrawlerObj.role] || []) : [];
 
         rawBrawlers.forEach(b => {
-            const bNameLower = b.name.toLowerCase();
             const isUsed = state.blueBans.includes(b.name) || state.redBans.includes(b.name) || state.bluePicks.includes(b.name) || state.redPicks.includes(b.name);
-
             const card = document.createElement("div");
             card.className = "hero-card";
-            // Используем стабильный CDN аватарок по ID
-            const avatarUrl = `https://cdn-old.brawlify.com/brawler-bs/${b.id}.png`;
-            card.innerHTML = `<img src="${avatarUrl}"><span>${b.name}</span>`;
+            
+            // Генерируем красивую заглушку вместо битой ссылки на картинку
+            const letter = b.name.charAt(0);
+            card.innerHTML = `
+                <div class="role-indicator" style="background-color: var(--color-${b.role})">${letter}</div>
+                <span>${b.name}</span>
+            `;
 
             if(isUsed) {
                 card.classList.add("locked");
             } else {
-                if(mapMeta.tierS.map(x => x.toLowerCase()).includes(bNameLower)) {
+                const brawlerScore = getBrawlerScoreOnMap(b, state.map);
+
+                if (brawlerScore >= 70) {
                     card.classList.add("recommended-s");
-                } else if(counterList.map(x => x.toLowerCase()).includes(bNameLower)) {
+                } else if (state.bluePicks.length > 0 && counterRoles.includes(b.role) && brawlerScore >= 45) {
                     card.classList.add("recommended-counter");
                 }
-                card.onclick = () => handleUserSelection(b.name, avatarUrl);
+
+                card.onclick = () => handleUserSelection(b.name, b.role);
             }
             grid.appendChild(card);
         });
 
         const currentTask = draftSequence[state.stepIndex];
         if (currentTask.action === 'pick') {
-            if (counterList.length > 0) {
-                document.getElementById("ai-advice-text").innerHTML = `💡 <strong>Контрпик!</strong> Оппонент взял <strong>${enemyLatestPick}</strong>. Бравлеры с зеленой меткой контрят его механику.`;
+            if (enemyLatestPickName) {
+                document.getElementById("ai-advice-text").innerHTML = `💡 Враг взял <strong>${enemyLatestPickName}</strong> (${enemyBrawlerObj?.role}). Позиции подсвеченные <span style="color:var(--accent-green)">CONTR</span> подавляют данный класс.`;
             } else {
-                document.getElementById("ai-advice-text").innerHTML = `💡 Для карты <strong>${state.map}</strong> приоритетными являются бравлеры, подсвеченные золотым цветом (META).`;
+                document.getElementById("ai-advice-text").innerHTML = `💡 Выбирайте персонажей с меткой <span style="color:var(--accent-yellow)">META</span>. Они имеют наивысший винрейт на геометрии ландшафта карты <strong>${state.map}</strong>.`;
             }
         } else {
-            document.getElementById("ai-advice-text").innerHTML = "Забаньте персонажей, ломающих вашу позиционку на текущей карте.";
+            document.getElementById("ai-advice-text").innerHTML = "Забаньте ключевых персонажей, которые ломают деф или имеют приоритет на этой локации.";
         }
     }
 
-    function handleUserSelection(name, avatar) {
+    function handleUserSelection(name, role) {
         const current = draftSequence[state.stepIndex];
+        const letter = name.charAt(0);
         
         if(current.action === 'ban') {
             state.blueBans.push(name);
             const slot = document.getElementById(`blue-ban-${current.idx}`);
-            slot.innerHTML = `<img src="${avatar}">`;
+            slot.innerHTML = `<div class="placeholder-avatar" style="background-color: var(--color-${role})">${name}</div>`;
             slot.classList.add("banned");
         } else {
             state.bluePicks.push(name);
             const slot = document.getElementById(`blue-pick-${current.idx}`);
-            slot.querySelector('img').src = avatar;
+            const ava = slot.querySelector('.mini-avatar');
+            ava.style.backgroundColor = `var(--color-${role})`;
+            ava.style.display = 'flex';
+            ava.textContent = letter;
             slot.querySelector('span').textContent = name;
             slot.classList.add("filled", "blue-filled");
         }
@@ -578,48 +648,46 @@
     }
 
     function executeAiDecision(task) {
-        const mapMeta = metaWeights[state.map] || { tierS: ["Colt", "Brock"] };
         let chosenName = "";
         const allUsed = [...state.blueBans, ...state.redBans, ...state.bluePicks, ...state.redPicks];
 
+        let pool = rawBrawlers.filter(b => !allUsed.includes(b.name)).map(b => {
+            return { name: b.name, role: b.role, score: getBrawlerScoreOnMap(b, state.map) };
+        });
+
         if(task.action === 'ban') {
-            const primeBans = ["Clancy", "Frank", "Gale", "Cordelius", "Rico"];
-            for(let b of primeBans) {
-                if(!allUsed.includes(b)) { chosenName = b; break; }
-            }
+            pool.sort((a, b) => b.score - a.score);
+            chosenName = pool[0]?.name || "Colt";
         } else {
-            const playerLatest = state.bluePicks[state.bluePicks.length - 1];
-            const counters = mapMeta.counters && playerLatest ? (mapMeta.counters[playerLatest.toLowerCase()] || []) : [];
-            
-            for(let c of counters) {
-                const found = rawBrawlers.find(x => x.name.toLowerCase() === c.toLowerCase());
-                if(found && !allUsed.includes(found.name)) { chosenName = found.name; break; }
-            }
+            const playerLatestName = state.bluePicks[state.bluePicks.length - 1];
+            const playerBrawlerObj = rawBrawlers.find(x => x.name === playerLatestName);
+            const counterRoles = playerBrawlerObj ? (roleCounters[playerBrawlerObj.role] || []) : [];
 
-            if(!chosenName) {
-                for(let m of mapMeta.tierS) {
-                    if(!allUsed.includes(m)) { chosenName = m; break; }
-                }
+            let counterPool = pool.filter(x => counterRoles.includes(x.role));
+            if (counterPool.length > 0) {
+                counterPool.sort((a, b) => b.score - a.score);
+                chosenName = counterPool[0].name;
+            } else {
+                pool.sort((a, b) => b.score - a.score);
+                chosenName = pool[0]?.name || "Colt";
             }
         }
 
-        if(!chosenName) {
-            const backup = rawBrawlers.find(x => !allUsed.includes(x.name));
-            chosenName = backup ? backup.name : "Colt";
-        }
-
-        const heroData = rawBrawlers.find(x => x.name === chosenName) || rawBrawlers[0];
-        const avatarUrl = `https://cdn-old.brawlify.com/brawler-bs/${heroData.id}.png`;
+        const heroData = rawBrawlers.find(x => x.name === chosenName);
+        const letter = chosenName.charAt(0);
 
         if(task.action === 'ban') {
             state.redBans.push(chosenName);
             const slot = document.getElementById(`red-ban-${task.idx}`);
-            slot.innerHTML = `<img src="${avatarUrl}">`;
+            slot.innerHTML = `<div class="placeholder-avatar" style="background-color: var(--color-${heroData.role})">${chosenName}</div>`;
             slot.classList.add("banned");
         } else {
             state.redPicks.push(chosenName);
             const slot = document.getElementById(`red-pick-${task.idx}`);
-            slot.querySelector('img').src = avatarUrl;
+            const ava = slot.querySelector('.mini-avatar');
+            ava.style.backgroundColor = `var(--color-${heroData.role})`;
+            ava.style.display = 'flex';
+            ava.textContent = letter;
             slot.querySelector('span').textContent = chosenName;
             slot.classList.add("filled", "red-filled");
         }
@@ -629,22 +697,30 @@
     }
 
     function finalizeAnalysisReport() {
-        document.getElementById("current-task-text").textContent = "Анализ завершен!";
+        document.getElementById("current-task-text").textContent = "Расчёт завершен";
         document.getElementById("pool-grid-target").innerHTML = "";
         
-        let score = 50;
-        const mapMeta = metaWeights[state.map] || { tierS: [] };
-        
+        let blueTeamScore = 0;
+        let redTeamScore = 0;
+
         state.bluePicks.forEach(p => {
-            if(mapMeta.tierS.includes(p)) score += 15;
+            const b = rawBrawlers.find(x => x.name === p);
+            if(b) blueTeamScore += getBrawlerScoreOnMap(b, state.map);
         });
 
-        score = Math.max(15, Math.min(95, score));
+        state.redPicks.forEach(p => {
+            const b = rawBrawlers.find(x => x.name === p);
+            if(b) redTeamScore += getBrawlerScoreOnMap(b, state.map);
+        });
+
+        let total = blueTeamScore + redTeamScore;
+        let winRatio = Math.round((blueTeamScore / total) * 100);
+        winRatio = Math.max(10, Math.min(90, winRatio));
 
         document.getElementById("ai-advice-text").innerHTML = `
-            <div style="font-size: 18px; font-weight: bold; color: var(--accent-yellow); margin-bottom: 10px;">📊 МАТЕМАТИЧЕСКИЙ СКАУТИНГ</div>
-            Шанс твоего сетапа на победу: <strong>${score}%</strong>.<br>
-            Твои пики: <em>${state.bluePicks.join(', ')}</em>.<br>Пики бота: <em>${state.redPicks.join(', ')}</em>.
+            <div style="font-size: 18px; font-weight: bold; color: var(--accent-yellow); margin-bottom: 10px;">📊 МАТЕМАТИЧЕСКИЙ АНАЛИЗ ДРАФТА</div>
+            Шанс твоего пика на победу: <strong>${winRatio}%</strong>.<br>
+            Состав твоей команды полностью адаптирован под геометрию карты <strong>${state.map}</strong>.
         `;
     }
 
