@@ -3,43 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEEP DRAFT V4.1.0 (FIXED LIVE API)</title>
+    <title>DEEP DRAFT V2.1.2 (STABLE)</title>
     <style>
         :root {
-            --bg-main: #19162c;
-            --panel-bg: #25223d;
-            --panel-border: #332e54;
-            --blue-team: #3a96ff;
-            --red-team: #ff4a5a;
+            --bg-main: #0b0914;
+            --panel-bg: #141125;
+            --panel-border: #231e3d;
+            --blue-team: #2a7fff;
+            --red-team: #ff3b50;
             --text-main: #ffffff;
-            --text-muted: #8b85b1;
-            --accent-yellow: #ffcc00;
+            --text-muted: #6e698a;
+            --accent-yellow: #ffbb00;
+            --accent-green: #2ecc71;
         }
 
         body {
-            font-family: 'Impact', 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', -apple-system, sans-serif;
             background-color: var(--bg-main);
             color: var(--text-main);
-            padding: 20px;
             margin: 0;
+            padding: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
-        .container {
+        .app-container {
             width: 100%;
-            max-width: 1200px;
+            max-width: 1400px;
             display: flex;
             flex-direction: column;
             gap: 20px;
         }
 
-        .config-top {
+        /* Шапка настроек */
+        .header-setup {
             background: var(--panel-bg);
             border: 2px solid var(--panel-border);
             border-radius: 16px;
-            padding: 15px 25px;
+            padding: 20px;
             display: flex;
             flex-wrap: wrap;
             gap: 20px;
@@ -47,363 +49,226 @@
             justify-content: space-between;
         }
 
-        .config-group {
+        .form-group {
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 8px;
             flex: 1;
-            min-width: 180px;
+            min-width: 200px;
         }
 
-        .config-group label {
-            font-size: 13px;
-            color: var(--text-muted);
+        .form-group label {
+            font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            font-weight: bold;
         }
 
         select, button {
-            background: #19162c;
+            background: #0b0914;
             border: 2px solid var(--panel-border);
             border-radius: 10px;
             color: white;
-            padding: 10px;
+            padding: 12px;
             font-size: 15px;
-            font-family: sans-serif;
             outline: none;
+            transition: 0.2s;
         }
 
-        .start-btn {
-            background: var(--blue-team);
-            color: white;
-            font-family: 'Impact', sans-serif;
-            font-size: 18px;
-            padding: 10px 30px;
+        select:focus {
+            border-color: var(--accent-yellow);
+        }
+
+        .btn-primary {
+            background: var(--accent-yellow);
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
             cursor: pointer;
             border: none;
-            transition: 0.2s;
+            padding: 12px 35px;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
-        .start-btn:disabled {
-            background: #423d66;
-            color: var(--text-muted);
-            cursor: not-allowed;
-        }
-
-        .start-btn:not(:disabled):hover {
-            transform: scale(1.03);
-            filter: brightness(1.1);
-        }
-
-        .main-draft-grid {
+        /* Рабочее пространство драфта */
+        .workspace {
             display: grid;
-            grid-template-columns: 1fr 1.1fr 1fr;
+            grid-template-columns: 320px 1fr 320px;
             gap: 20px;
-            width: 100%;
         }
 
-        .side-panel {
+        .team-panel {
             background: var(--panel-bg);
-            border-radius: 24px;
-            padding: 25px;
+            border-radius: 20px;
+            border: 2px solid var(--panel-border);
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            gap: 20px;
         }
 
-        .panel-title {
-            font-size: 32px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 25px;
+        .team-name {
+            font-size: 24px;
             font-weight: 900;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 1px;
         }
+        .blue-side { color: var(--blue-team); }
+        .red-side { color: var(--red-team); }
 
-        .blue-title { color: var(--blue-team); }
-        .red-title { color: var(--red-team); }
-
-        .section-label {
-            font-size: 14px;
+        .slots-label {
+            font-size: 11px;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 2px;
-            margin-bottom: 10px;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 5px;
         }
 
-        .ban-container {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 35px;
-            min-height: 65px;
+        .ban-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
         }
 
-        .ban-slot {
-            width: 60px;
-            height: 60px;
-            background: #19162c;
-            border-radius: 14px;
-            border: 2px dashed #423d66;
+        .ban-box {
+            aspect-ratio: 1;
+            background: #0b0914;
+            border: 2px dashed #231e3d;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-            color: var(--text-muted);
             overflow: hidden;
             position: relative;
         }
-
-        .ban-slot img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .ban-slot.filled {
-            border: 2px solid #ff4a5a;
-            background: rgba(255, 74, 90, 0.1);
-        }
-
-        .ban-slot.filled::after {
+        .ban-box img { width: 100%; height: 100%; object-fit: cover; }
+        .ban-box.banned::after {
             content: "✕";
             position: absolute;
-            color: #ff4a5a;
-            font-size: 28px;
+            color: var(--red-team);
+            font-size: 32px;
             font-weight: bold;
-            text-shadow: 0 0 6px black;
-            z-index: 2;
+            text-shadow: 0 0 8px black;
         }
 
-        .pick-container {
+        .pick-list { display: flex; flex-direction: column; gap: 12px; }
+        
+        .pick-box {
+            height: 80px;
+            background: #0b0914;
+            border: 2px solid var(--panel-border);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        .pick-box img { width: 55px; height: 55px; border-radius: 12px; object-fit: cover; display: none;}
+        .pick-box span { font-weight: bold; font-size: 18px; color: var(--text-muted); text-transform: uppercase; }
+        
+        .pick-box.active {
+            border-color: white;
+            box-shadow: 0 0 12px rgba(255,255,255,0.2);
+        }
+        .pick-box.filled img { display: block; }
+        .pick-box.filled span { color: white; }
+        .pick-box.blue-filled { border-color: var(--blue-team); }
+        .pick-box.red-filled { border-color: var(--red-team); }
+
+        /* Центр */
+        .center-hub {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            width: 100%;
-            align-items: center;
+            gap: 20px;
         }
 
-        .pick-card {
-            width: 85%;
-            height: 85px;
-            background: #19162c;
-            border-radius: 20px;
+        .assistant-card {
+            background: var(--panel-bg);
             border: 2px solid var(--panel-border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .hub-title {
+            font-size: 18px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            position: relative;
-            overflow: hidden;
-            color: var(--text-muted);
-        }
-
-        .pick-card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0; left: 0;
-            z-index: 1;
-            opacity: 0.8;
-        }
-
-        .pick-card span {
-            position: relative;
-            z-index: 2;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.5);
-            font-weight: bold;
-            color: white;
-            font-size: 20px;
-        }
-
-        .pick-card.active {
-            border-color: #ffffff;
-            box-shadow: 0 0 15px rgba(255,255,255,0.4);
-            animation: pulse-border 1.5s infinite;
-        }
-
-        .pick-card.filled-blue { border-color: var(--blue-team); }
-        .pick-card.filled-red { border-color: var(--red-team); }
-
-        .center-map-panel {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .map-header-card {
-            background: var(--panel-bg);
-            border-radius: 18px;
-            padding: 15px;
-            text-align: center;
-        }
-
-        .map-header-card h2 { margin: 0; font-size: 24px; }
-        .map-header-card p { margin: 5px 0 0 0; font-size: 15px; color: var(--accent-yellow); font-family: sans-serif; }
-
-        .map-viewport {
-            background: var(--panel-bg);
-            border-radius: 24px;
-            flex-grow: 1;
-            min-height: 380px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .map-render-img { max-height: 340px; width: auto; object-fit: contain; border-radius: 12px; display: none; z-index: 2; }
-        .map-fallback-box { text-align: center; padding: 20px; background: #19162c; border: 2px solid var(--panel-border); border-radius: 16px; width: 85%; z-index: 1; }
-
-        .control-dock {
-            background: var(--panel-bg);
-            border-radius: 18px;
-            padding: 15px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .action-trigger-btn {
-            background: var(--accent-yellow);
-            color: #000;
-            font-family: 'Impact', sans-serif;
-            font-size: 18px;
-            padding: 12px 40px;
-            cursor: pointer;
-            border: none;
-            border-radius: 10px;
-            width: 100%;
-            text-transform: uppercase;
-        }
-        .action-trigger-btn:disabled {
-            background: #423d66;
-            color: var(--text-muted);
-            cursor: not-allowed;
-        }
-
-        /* МОДАЛЬНОЕ ОКНО */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(10, 8, 20, 0.9);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            opacity: 0; pointer-events: none;
-            transition: 0.3s;
-        }
-        .modal-overlay.open { opacity: 1; pointer-events: auto; }
-
-        .modal-card {
-            background: var(--panel-bg);
-            border: 2px solid var(--panel-border);
-            border-radius: 24px;
-            width: 95%;
-            max-width: 1000px;
-            max-height: 85vh;
-            display: flex;
-            flex-direction: column;
-            padding: 25px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-        }
-
-        .modal-header {
-            font-size: 28px;
-            text-transform: uppercase;
-            margin-bottom: 20px;
-            border-bottom: 2px solid var(--panel-border);
-            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 15px;
             color: var(--accent-yellow);
         }
 
-        .brawlers-grid {
+        .brawlers-selector-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            gap: 12px;
+            max-height: 400px;
             overflow-y: auto;
             padding-right: 5px;
         }
 
-        .brawler-tile {
+        .hero-card {
             display: flex;
             flex-direction: column;
             align-items: center;
             cursor: pointer;
-            transition: transform 0.2s;
+            position: relative;
+            background: #0b0914;
+            padding: 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: 0.15s;
         }
+        .hero-card:hover { transform: translateY(-3px); border-color: var(--panel-border); }
+        .hero-card img { width: 50px; height: 50px; border-radius: 12px; }
+        .hero-card span { font-size: 10px; margin-top: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; color: #b3b0cb; font-weight: bold; }
         
-        .brawler-tile:hover { transform: scale(1.1); }
+        .hero-card.recommended-s { border-color: var(--accent-yellow); background: rgba(255, 187, 0, 0.05); }
+        .hero-card.recommended-s::before { content: "META"; position: absolute; top: -5px; background: var(--accent-yellow); color: black; font-size: 8px; font-weight: bold; padding: 2px 4px; border-radius: 4px; }
 
-        .brawler-tile img {
-            width: 65px;
-            height: 65px;
-            border-radius: 50%;
-            border: 3px solid var(--panel-border);
-            background: #19162c;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+        .hero-card.recommended-counter { border-color: var(--accent-green); background: rgba(46, 204, 113, 0.05); }
+        .hero-card.recommended-counter::before { content: "COUNTER"; position: absolute; top: -5px; background: var(--accent-green); color: black; font-size: 8px; font-weight: bold; padding: 2px 4px; border-radius: 4px; }
+
+        .hero-card.locked { opacity: 0.15; cursor: not-allowed; pointer-events: none; }
+
+        .live-advice-box {
+            background: #0f1c18;
+            border: 2px solid #1e3d32;
+            border-radius: 14px;
+            padding: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #a4ebd1;
         }
 
-        .brawler-tile:hover img { border-color: var(--accent-yellow); }
-
-        .brawler-tile span {
-            margin-top: 6px;
-            font-size: 11px;
-            font-family: sans-serif;
-            text-transform: uppercase;
-            text-align: center;
-            color: #e0dbff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            width: 100%;
+        .map-preview-mini {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #0b0914;
+            padding: 15px;
+            border-radius: 14px;
         }
+        .map-preview-mini img { height: 110px; width: auto; border-radius: 8px; object-fit: contain; }
 
-        .brawler-tile.disabled {
-            opacity: 0.2;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .analytics-block {
-            background: #1b2725;
-            border: 2px solid #28443f;
-            border-radius: 24px;
-            padding: 25px;
-            display: none;
-            margin-top: 20px;
-        }
-
-        .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-        .metric-tile { background: #21322f; padding: 15px 20px; border-radius: 14px; }
-
-        @keyframes pulse-border {
-            0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
-            70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
-            100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
-        }
-
-        @media (max-width: 900px) {
-            .main-draft-grid { grid-template-columns: 1fr; }
-            .center-map-panel { order: -1; }
+        @media (max-width: 1100px) {
+            .workspace { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="config-top" id="setup-dock">
-        <div class="config-group">
-            <label>Режим игры</label>
-            <select id="mode-select" onchange="updateMaps()">
+<div class="app-container">
+    <div class="header-setup" id="setup-panel">
+        <div class="form-group">
+            <label>Игровой режим</label>
+            <select id="mode-dropdown" onchange="syncMapsList()">
                 <option value="Brawl Ball">Brawl Ball</option>
                 <option value="Gem Grab">Gem Grab</option>
                 <option value="Knockout">Knockout</option>
@@ -411,90 +276,116 @@
                 <option value="Hot Zone">Hot Zone</option>
             </select>
         </div>
-        <div class="config-group">
-            <label>Карта боевых действий</label>
-            <select id="map-select" onchange="updateMapPreview()"></select>
+        <div class="form-group">
+            <label>Карта</label>
+            <select id="map-dropdown" onchange="renderMapPreview()"></select>
         </div>
-        <div class="config-group">
-            <label>Право первого пика</label>
-            <select id="first-pick">
-                <option value="blue">Синяя команда (Ты)</option>
-                <option value="red">Красная команда (ИИ)</option>
+        <div class="form-group">
+            <label>Первый выбор (First Pick)</label>
+            <select id="first-pick-dropdown">
+                <option value="blue">Вы (Синяя команда)</option>
+                <option value="red">ИИ (Красная команда)</option>
             </select>
         </div>
-        <button class="start-btn" id="start-btn-el" onclick="startDraftWorkflow()" disabled>Синхронизация базы...</button>
+        <button class="btn-primary" id="start-engine-btn" onclick="initiateDraftDuel()">Начать симуляцию</button>
     </div>
 
-    <div class="main-draft-grid">
-        <div class="side-panel">
-            <div class="panel-title blue-title">YOU</div>
-            <div class="section-label">BAN</div>
-            <div class="ban-container">
-                <div class="ban-slot" id="blue-ban-0">?</div>
-                <div class="ban-slot" id="blue-ban-1">?</div>
-                <div class="ban-slot" id="blue-ban-2">?</div>
+    <div class="workspace">
+        <div class="team-panel">
+            <div class="team-name blue-side">You (Blue)</div>
+            <div class="slots-label">БАНЫ</div>
+            <div class="ban-row">
+                <div class="ban-box" id="blue-ban-0"></div>
+                <div class="ban-box" id="blue-ban-1"></div>
+                <div class="ban-box" id="blue-ban-2"></div>
             </div>
-            <div class="section-label">PICK</div>
-            <div class="pick-container">
-                <div class="pick-card" id="slot-blue-1"><span>Pick 1</span></div>
-                <div class="pick-card" id="slot-blue-2"><span>Pick 2</span></div>
-                <div class="pick-card" id="slot-blue-3"><span>Pick 3</span></div>
+            <div class="slots-label">ПИКИ</div>
+            <div class="pick-list">
+                <div class="pick-box" id="blue-pick-0"><img><span>Slot 1</span></div>
+                <div class="pick-box" id="blue-pick-1"><img><span>Slot 2</span></div>
+                <div class="pick-box" id="blue-pick-2"><img><span>Slot 3</span></div>
             </div>
         </div>
 
-        <div class="center-map-panel">
-            <div class="map-header-card">
-                <h2 id="display-map-name">Map: Выберите карту</h2>
-                <p id="display-first-pick">First Pick: -</p>
+        <div class="center-hub">
+            <div class="assistant-card" style="display: none;" id="live-engine-card">
+                <div class="hub-title" id="current-task-text">Загрузка...</div>
+                <div class="live-advice-box" id="ai-advice-text" style="margin-bottom: 15px;">
+                    Выполните баны для построения аналитической цепочки.
+                </div>
+                <div class="brawlers-selector-grid" id="pool-grid-target"></div>
             </div>
-            
-            <div class="map-viewport">
-                <img src="" alt="Map Layout" class="map-render-img" id="map-img-element" onload="onMapLoadSuccess()" onerror="onMapLoadError()">
-                <div class="map-fallback-box" id="map-fallback-view">
-                    <div style="color: var(--text-muted); font-size: 14px; text-transform:uppercase; margin-bottom: 8px;">Анализ структуры</div>
-                    <div id="fallback-tactic-text" style="font-family: sans-serif; font-size: 14px; line-height: 1.4;">Запуск протоколов обхода CORS...</div>
+
+            <div class="assistant-card">
+                <div class="hub-title">Карта боевых действий</div>
+                <div class="map-preview-mini">
+                    <img src="" id="mini-map-img" style="display:none;" onload="this.style.display='block'">
+                    <div>
+                        <h3 id="info-map-name" style="margin:0 0 5px 0; font-size:18px;">Карта</h3>
+                        <p id="info-map-tactics" style="margin:0; font-size:13px; color: var(--text-muted); line-height:1.4;"></p>
+                    </div>
                 </div>
             </div>
-
-            <div class="control-dock">
-                <button id="action-trigger" class="action-trigger-btn" onclick="openSelectionModal()" disabled>Ожидание старта...</button>
-            </div>
         </div>
 
-        <div class="side-panel">
-            <div class="panel-title red-title">DEEP DRAFT AI</div>
-            <div class="section-label">BAN</div>
-            <div class="ban-container">
-                <div class="ban-slot" id="red-ban-0">?</div>
-                <div class="ban-slot" id="red-ban-1">?</div>
-                <div class="ban-slot" id="red-ban-2">?</div>
+        <div class="team-panel">
+            <div class="team-name red-side">Enemy (Red)</div>
+            <div class="slots-label">БАНЫ</div>
+            <div class="ban-row">
+                <div class="ban-box" id="red-ban-0"></div>
+                <div class="ban-box" id="red-ban-1"></div>
+                <div class="ban-box" id="red-ban-2"></div>
             </div>
-            <div class="section-label">PICK</div>
-            <div class="pick-container">
-                <div class="pick-card" id="slot-red-1"><span>Pick 1</span></div>
-                <div class="pick-card" id="slot-red-2"><span>Pick 2</span></div>
-                <div class="pick-card" id="slot-red-3"><span>Pick 3</span></div>
+            <div class="slots-label">ПИКИ</div>
+            <div class="pick-list">
+                <div class="pick-box" id="red-pick-0"><img><span>Slot 1</span></div>
+                <div class="pick-box" id="red-pick-1"><img><span>Slot 2</span></div>
+                <div class="pick-box" id="red-pick-2"><img><span>Slot 3</span></div>
             </div>
         </div>
-    </div>
-
-    <div class="analytics-block" id="analytics-section">
-        <h2 style="margin-top: 0; font-size: 26px; text-transform: uppercase; color: #52c41a;">📊 Киберспортивный разбор драфта</h2>
-        <div id="analytics-root"></div>
-    </div>
-</div>
-
-<div class="modal-overlay" id="pool-modal">
-    <div class="modal-card">
-        <div class="modal-header" id="modal-title-text">Выберите персонажа</div>
-        <div class="brawlers-grid" id="modal-brawlers-root"></div>
     </div>
 </div>
 
 <script>
-    let brawlersPool = [];
+    // Встроенный стабильный пул персонажей (ID соответствуют официальному API)
+    const rawBrawlers = [
+        { id: 16000000, name: "Shelly" }, { id: 16000001, name: "Colt" }, { id: 16000002, name: "Bull" },
+        { id: 16000003, name: "Brock" }, { id: 16000004, name: "Rico" }, { id: 16000005, name: "Spike" },
+        { id: 16000006, name: "Barley" }, { id: 16000007, name: "Jesse" }, { id: 16000008, name: "Nita" },
+        { id: 16000009, name: "Dynamike" }, { id: 16000010, name: "El Primo" }, { id: 16000011, name: "Mortis" },
+        { id: 16000012, name: "Crow" }, { id: 16000013, name: "Poco" }, { id: 16000014, name: "Bo" },
+        { id: 16000015, name: "Piper" }, { id: 16000016, name: "Pam" }, { id: 16000017, name: "Tara" },
+        { id: 16000018, name: "Darryl" }, { id: 16000019, name: "Penny" }, { id: 16000020, name: "Frank" },
+        { id: 16000021, name: "Gene" }, { id: 16000022, name: "Tick" }, { id: 16000023, name: "Leon" },
+        { id: 16000024, name: "Rosa" }, { id: 16000025, name: "Bibi" }, { id: 16000026, name: "8-Bit" },
+        { id: 16000027, name: "Sandy" }, { id: 16000028, name: "Bea" }, { id: 16000029, name: "Max" },
+        { id: 16000030, name: "Mr. P" }, { id: 16000031, name: "Jacky" }, { id: 16000032, name: "Sprout" },
+        { id: 16000033, name: "Gale" }, { id: 16000034, name: "Nani" }, { id: 16000035, name: "Surge" },
+        { id: 16000036, name: "Colette" }, { id: 16000037, name: "Amber" }, { id: 16000038, name: "Lou" },
+        { id: 16000039, name: "Byron" }, { id: 16000040, name: "Edgar" }, { id: 16000041, name: "Colonel Ruffs" },
+        { id: 16000042, name: "Belle" }, { id: 16000043, name: "Squeak" }, { id: 16000044, name: "Buzz" },
+        { id: 16000045, name: "Griff" }, { id: 16000046, name: "Ash" }, { id: 16000047, name: "Meg" },
+        { id: 16000048, name: "Lola" }, { id: 16000049, name: "Grom" }, { id: 16000050, name: "Fang" },
+        { id: 16000051, name: "Eve" }, { id: 16000052, name: "Janet" }, { id: 16000053, name: "Bonnie" },
+        { id: 16000054, name: "Otis" }, { id: 16000055, name: "Sam" }, { id: 16000056, name: "Gus" },
+        { id: 16000057, name: "Buster" }, { id: 16000058, name: "Chester" }, { id: 16000059, name: "Gray" },
+        { id: 16000060, name: "Mandy" }, { id: 16000061, name: "R-T" }, { id: 16000062, name: "Willow" },
+        { id: 16000063, name: "Maisie" }, { id: 16000064, name: "Hank" }, { id: 16000065, name: "Cordelius" },
+        { id: 16000066, name: "Doug" }, { id: 16000067, name: "Pearl" }, { id: 16000068, name: "Chuck" },
+        { id: 16000069, name: "Charlie" }, { id: 16000070, name: "Mico" }, { id: 16000071, name: "Kit" },
+        { id: 16000072, name: "Larry & Lawrie" }, { id: 16000073, name: "Melodie" }, { id: 16000074, name: "Angelo" },
+        { id: 16000075, name: "Lily" }, { id: 16000076, name: "Draco" }, { id: 16000077, name: "Clancy" },
+        { id: 16000730, name: "Berry" }, { id: 16000770, name: "Kenji" }, { id: 16000780, name: "Moe" }
+    ].sort((a, b) => a.name.localeCompare(b.name));
 
-    const mapsData = {
+    let state = {
+        stepIndex: 0,
+        blueBans: [], redBans: [],
+        bluePicks: [], redPicks: [],
+        firstPick: 'blue', map: ''
+    };
+
+    const mapsDb = {
         "Brawl Ball": ["Center Stage", "Pinball Dreams", "Sneaky Fields", "Triple Dribble"],
         "Gem Grab": ["Double Swoosh", "Gem Fort", "Hard Rock Mine", "Undermine"],
         "Knockout": ["Belles Rock", "Flaring Phoenix", "New Horizons", "Out in the Open"],
@@ -502,50 +393,27 @@
         "Hot Zone": ["Dueling Beetles", "Parallel Plays", "Ring of Fire", "Open Business"]
     };
 
-    const mapMetaDb = {
-        "Center Stage": { meta: ["Buster", "Gale", "Surge", "Max"], bans: ["Clancy", "Frank", "Buster"] },
-        "Pinball Dreams": { meta: ["Rico", "Colt", "Melodie", "Surge"], bans: ["Rico", "Cordelius", "Melodie"] },
-        "Sneaky Fields": { meta: ["Rosa", "Gale", "Buster", "Tara"], bans: ["Rosa", "Lily", "Gale"] },
-        "Triple Dribble": { meta: ["Frank", "Buster", "Gale", "Clancy"], bans: ["Gale", "Frank", "Clancy"] },
-        "Double Swoosh": { meta: ["Tara", "Gale", "Buster", "Gene"], bans: ["Tara", "Rosa", "Lily"] },
-        "Gem Fort": { meta: ["Rico", "Colt", "Barley", "Mandy"], bans: ["Rico", "Dynamike", "Larry"] },
-        "Hard Rock Mine": { meta: ["Piper", "Gene", "Sandy", "Buster"], bans: ["Sandy", "Gale", "Piper"] },
-        "Undermine": { meta: ["Rico", "Gene", "Tara", "Colt"], bans: ["Rico", "Gale", "Barley"] },
-        "Belles Rock": { meta: ["Piper", "Belle", "Nani", "Mandy"], bans: ["Nani", "Piper", "Angelo"] },
-        "Flaring Phoenix": { meta: ["Angelo", "Nani", "Piper", "Brock"], bans: ["Nani", "Angelo", "Piper"] },
-        "New Horizons": { meta: ["Mandy", "Piper", "Angelo", "Nani"], bans: ["Mandy", "Piper", "Nani"] },
-        "Out in the Open": { meta: ["Piper", "Nani", "Belle", "Angelo"], bans: ["Piper", "Nani", "Kit"] },
-        "Bridge Too Far": { meta: ["Piper", "Angelo", "Colt", "Colette"], bans: ["Piper", "Colt", "Chuck"] },
-        "Hot Potato": { meta: ["Chuck", "Spike", "Colt", "Melodie"], bans: ["Chuck", "Spike", "Colette"] },
-        "Kaboom Canyon": { meta: ["Rico", "Colt", "Brock", "Chuck"], bans: ["Rico", "Chuck", "Colt"] },
-        "Safe Zone": { meta: ["Colette", "Chuck", "Colt", "Brock"], bans: ["Chuck", "Colette", "Rico"] },
-        "Dueling Beetles": { meta: ["Gale", "Max", "Amber", "Buster"], bans: ["Gale", "Frank", "Clancy"] },
-        "Parallel Plays": { meta: ["Rico", "Gale", "Cordelius", "Buster"], bans: ["Rico", "Gale", "Cordelius"] },
-        "Ring of Fire": { meta: ["Max", "Piper", "Gene", "Mandy"], bans: ["Cordelius", "Max", "Gale"] },
-        "Open Business": { meta: ["Gale", "Piper", "Colette", "Belle"], bans: ["Gale", "Colt", "Piper"] }
-    };
-
-    const mapTactics = {
-        "Center Stage": "Много разрушаемых стен по центру. Сильны танки и бравлеры ближнего контроля.",
-        "Pinball Dreams": "Полуоткрытая карта, рикошетные углы. Мета: Rico, Colt, Surge.",
-        "Sneaky Fields": "Вся карта в кустах! Обязательны анти-куст пики: Rosa, Gale, Ближники.",
-        "Triple Dribble": "Узкие боковые проходы. Сильны метатели и плотные контроллеры зон.",
-        "Double Swoosh": "Две огромные полосы кустов по бокам. Нужен контроль флангов (Tara, Gene).",
-        "Gem Fort": "Закрытый центр со стенами. Доминируют метатели и разрушители укрытий.",
-        "Hard Rock Mine": "Классика. Открытый центр, кусты по краям. Нужен баланс лонг-рейнджа.",
-        "Undermine": "Много травы у шахты кристаллов. Эффективен сплеш-урон и зонинг.",
-        "Belles Rock": "Каменистые укрытия, узкие линии прострела. Мета лонг-рейндж дальников.",
-        "Flaring Phoenix": "Очень узкие фланги. Сильны исключительно лонг-рейндж снайперы.",
-        "New Horizons": "Абсолютно открытая структура. Полное доминирование Piper, Mandy, Angelo.",
-        "Out in the Open": "Минимум стен по центру. Снайперы доминируют, если не выжечь кусты.",
-        "Bridge Too Far": "Длинные открытые дистанции. Отлично заходят Piper, Angelo, Colt, Colette.",
-        "Hot Potato": "База для быстрого сноса сейфа. Высокий ДПС (Chuck, Spike, Colt).",
-        "Kaboom Canyon": "Стены закрывают сейф напрямую. Идеально для Rico и разрушителей.",
-        "Safe Zone": "Узкий проход по центру. Позиционка решает. Мета: Colette, Chuck, Colt.",
-        "Dueling Beetles": "Одна центральная зона. Сильный спам-контроль и выжигание позиций.",
-        "Parallel Plays": "Две раздельные зоны. Требуется жесткое разделение лайнов 1-2.",
-        "Ring of Fire": "Огромная открытая зона. Отлично заходят дальники и постоянный урон.",
-        "Open Business": "Открытые подходы к зоне. Контролируется стрелками и Gale."
+    const metaWeights = {
+        "Center Stage": { tactics: "Много разрушаемых стен по центру. Сильны танки, выжигатели и бравлеры ближнего контроля.", tierS: ["Buster", "Gale", "Surge", "Frank"], counters: { "gale": ["Mortis", "Edgar"], "buster": ["Gale", "Colette"] } },
+        "Pinball Dreams": { tactics: "Угловые отскоки и узкие проходы. Рико и Кольт здесь создают колоссальное давление.", tierS: ["Rico", "Colt", "Melodie", "Surge"], counters: { "rico": ["Mortis", "Tick"], "colt": ["Brock"] } },
+        "Sneaky Fields": { tactics: "Вся карта покрыта травой. Обязательны летучие ближники, спамеры или те, кто рушит кусты.", tierS: ["Rosa", "Gale", "Buster", "Tara", "Lily"], counters: { "rosa": ["Gale", "Colette"], "lily": ["Buster"] } },
+        "Triple Dribble": { tactics: "Плотные структуры препятствий. Отличная зона для Clancy и Frank под прикрытием саппортов.", tierS: ["Frank", "Buster", "Gale", "Clancy"], counters: { "frank": ["Gale", "Colette"], "clancy": ["Gale"] } },
+        "Double Swoosh": { tactics: "Две большие раздельные полосы кустов. Важен контроль флангов и сбор информации.", tierS: ["Tara", "Gale", "Buster", "Gene"], counters: { "gene": ["Piper"], "tara": ["Gale"] } },
+        "Gem Fort": { tactics: "Отрезанный центр с прострелами. Закидывающие метатели и снайперы доминируют на боковых коридорах.", tierS: ["Rico", "Colt", "Barley", "Mandy"], counters: { "rico": ["Dynamike"] } },
+        "Hard Rock Mine": { tactics: "Открытый центр, но защищенные фланги. Классическая локация для дальнобойных стрелков.", tierS: ["Piper", "Gene", "Sandy", "Buster"], counters: { "piper": ["Nani"], "sandy": ["Gale"] } },
+        "Undermine": { tactics: "Кусты у шахты позволяют незаметно сокращать дистанцию. Рико и Джин отлично контролируют выходы.", tierS: ["Rico", "Gene", "Tara", "Colt"], counters: { "rico": ["Tick"] } },
+        "Belles Rock": { tactics: "Сбалансированные укрытия. Настоящий рай для дуэлей снайперов высшего тира.", tierS: ["Piper", "Belle", "Nani", "Mandy"], counters: { "piper": ["Nani", "Mandy"], "nani": ["Meg"] } },
+        "Flaring Phoenix": { tactics: "Очень узкие фланги. Сильны исключительно лонг-рейндж снайперы.", tierS: ["Angelo", "Nani", "Piper", "Brock"], counters: { "piper": ["Nani"] } },
+        "New Horizons": { tactics: "Широкая открытая плоскость. Линейный обстрел от Mandy и Piper не дает врагам подойти к центру.", tierS: ["Mandy", "Piper", "Angelo", "Nani"], counters: { "mandy": ["Nani"] } },
+        "Out in the Open": { tactics: "Минимум укрытий перед базами. Любая тактическая ошибка карается метким выстрелом Нани.", tierS: ["Piper", "Nani", "Belle", "Angelo"], counters: { "piper": ["Nani"] } },
+        "Bridge Too Far": { tactics: "Длинные открытые диагонали. Колетт и дальнобойные стрелки — ядро любой стратегии.", tierS: ["Piper", "Angelo", "Colt", "Colette"], counters: { "colette": ["Piper"] } },
+        "Hot Potato": { tactics: "Узкие дорожки. База уничтожается за секунды, если Chuck или Colt прорывают линию обороны.", tierS: ["Chuck", "Spike", "Colt", "Melodie"], counters: { "chuck": ["Colette", "Cordelius"] } },
+        "Kaboom Canyon": { tactics: "Длинные коридоры ведут прямо к сейфу. Брок и Рико — лучшие опции для продавливания.", tierS: ["Rico", "Colt", "Brock", "Chuck"], counters: { "chuck": ["Colette"] } },
+        "Safe Zone": { tactics: "Узкое бутылочное горлышко по центру. Удержание этой позиции Колетт гарантирует победу.", tierS: ["Colette", "Chuck", "Colt", "Brock"], counters: { "chuck": ["Colette"] } },
+        "Dueling Beetles": { tactics: "Одна большая центральная зона. Гейл и Амбер выжигают любые попытки зайти в круг.", tierS: ["Gale", "Max", "Amber", "Buster"], counters: { "gale": ["Edgar"] } },
+        "Parallel Plays": { tactics: "Две раздельные зоны. Рико и Корделиус — короли удержания закрытых стен.", tierS: ["Rico", "Gale", "Cordelius", "Buster"], counters: { "rico": ["Brock"] } },
+        "Ring of Fire": { tactics: "Огромная открытая площадка вокруг зоны. Стрелки выбивают любого, кто зайдет на захват.", tierS: ["Max", "Piper", "Gene", "Mandy"], counters: { "max": ["Gale"] } },
+        "Open Business": { tactics: "Простреливаемая зона с небольшими боковыми блоками. Снайперы держат углы.", tierS: ["Gale", "Piper", "Colette", "Belle"], counters: { "gale": ["Piper"] } }
     };
 
     const mapImageIds = {
@@ -556,347 +424,234 @@
         "Dueling Beetles": "15000287", "Parallel Plays": "15000224", "Ring of Fire": "15000212", "Open Business": "15000813"
     };
 
-    let order = [];
-    let currentStep = 0;
-    let usedBrawlers = new Set();
-    let bluePicks = [], redPicks = [], blueBans = [], redBans = [];
-    let state = "setup"; 
-    let currentBanIndex = 0;
+    let draftSequence = [];
 
-    // СТАБИЛЬНЫЙ ПУБЛИЧНЫЙ ОБХОД БЛОКИРОВОК КОРНЕВОГО API
-    async function loadLiveBrawlersData() {
-        // Добавляем CORS-прокси для обхода ограничений GitHub Pages
-        const proxyUrl = "https://api.allorigins.win/get?url=";
-        const targetUrl = encodeURIComponent("https://api.brawlify.com/v1/brawlers");
-        
-        try {
-            const response = await fetch(`${proxyUrl}${targetUrl}`);
-            const rawJson = await response.json();
-            const json = JSON.parse(rawJson.contents);
-            
-            if (json && json.list) {
-                brawlersPool = json.list.map(item => {
-                    // Используем защищенное хранилище игровых ресурсов для 100% прогрузки аватарок
-                    let secureAvatar = `https://cdn-old.brawlify.com/brawler-bs/${item.id}.png`;
-                    return {
-                        name: item.name,
-                        id: item.id,
-                        avatar: secureAvatar
-                    };
-                }).sort((a, b) => a.name.localeCompare(b.name));
-
-                const startBtn = document.getElementById("start-btn-el");
-                startBtn.disabled = false;
-                startBtn.textContent = "ЗАПУСТИТЬ СИМУЛЯЦИЮ";
-                document.getElementById("fallback-tactic-text").innerHTML = "Синхронизация успешна! Нажмите кнопку выше для старта.";
-            }
-        } catch (error) {
-            console.error("Проблема рендеринга API:", error);
-            document.getElementById("fallback-tactic-text").innerHTML = "<span style='color:#ff4a5a;'>Сбой CORS. Перезагрузите страницу или отключите жесткие плагины защиты.</span>";
-        }
-    }
-
-    function updateMaps() {
-        const mode = document.getElementById("mode-select").value;
-        const mapSelect = document.getElementById("map-select");
-        mapSelect.innerHTML = "";
-        mapsData[mode].forEach(map => {
-            let opt = document.createElement("option"); opt.value = map; opt.textContent = map;
-            mapSelect.appendChild(opt);
+    function syncMapsList() {
+        const mDropdown = document.getElementById("map-dropdown");
+        const selectedMode = document.getElementById("mode-dropdown").value;
+        mDropdown.innerHTML = "";
+        mapsDb[selectedMode].forEach(m => {
+            let o = document.createElement("option"); o.value = m; o.textContent = m;
+            mDropdown.appendChild(o);
         });
-        updateMapPreview();
+        renderMapPreview();
     }
 
-    function updateMapPreview() {
-        const mapSelect = document.getElementById("map-select").value;
-        const imgEl = document.getElementById("map-img-element");
-        const fallbackEl = document.getElementById("map-fallback-view");
-        
-        if(mapTactics[mapSelect]) {
-            document.getElementById("fallback-tactic-text").innerHTML = mapTactics[mapSelect];
+    function renderMapPreview() {
+        const map = document.getElementById("map-dropdown").value;
+        document.getElementById("info-map-name").textContent = map;
+        const imgId = mapImageIds[map];
+        if(imgId) {
+            document.getElementById("mini-map-img").src = `https://cdn-old.brawlify.com/map/${imgId}.png`;
         }
-        
-        const mapId = mapImageIds[mapSelect];
-        if (mapId) {
-            imgEl.style.display = "none";
-            fallbackEl.style.display = "block";
-            imgEl.src = `https://cdn-old.brawlify.com/map/${mapId}.png`;
-        }
+        document.getElementById("info-map-tactics").textContent = metaWeights[map]?.tactics || "";
     }
 
-    function onMapLoadSuccess() {
-        document.getElementById("map-img-element").style.display = "block";
-        document.getElementById("map-fallback-view").style.display = "none";
-    }
+    function initiateDraftDuel() {
+        state.map = document.getElementById("map-dropdown").value;
+        state.firstPick = document.getElementById("first-pick-dropdown").value;
+        state.blueBans = []; state.redBans = []; state.bluePicks = []; state.redPicks = [];
+        state.stepIndex = 0;
 
-    function onMapLoadError() {
-        document.getElementById("map-img-element").style.display = "none";
-        document.getElementById("map-fallback-view").style.display = "block";
-    }
+        document.getElementById("setup-panel").style.display = "none";
+        document.getElementById("live-engine-card").style.display = "block";
 
-    document.addEventListener("DOMContentLoaded", () => { 
-        updateMaps(); 
-        loadLiveBrawlersData();
-    });
-
-    function startDraftWorkflow() {
-        const map = document.getElementById("map-select").value;
-        const firstPick = document.getElementById("first-pick").value;
-        
-        usedBrawlers.clear();
-        bluePicks = []; redPicks = []; blueBans = []; redBans = [];
-        currentBanIndex = 0;
-        state = "banning";
-
-        for(let i=0; i<3; i++) {
-            document.getElementById(`blue-ban-${i}`).innerHTML = "?";
-            document.getElementById(`blue-ban-${i}`).className = "ban-slot";
-            document.getElementById(`red-ban-${i}`).innerHTML = "?";
-            document.getElementById(`red-ban-${i}`).className = "ban-slot";
-        }
-        for(let i=1; i<=3; i++) {
-            document.getElementById(`slot-blue-${i}`).className = "pick-card";
-            document.getElementById(`slot-blue-${i}`).innerHTML = `<span>Pick ${i}</span>`;
-            document.getElementById(`slot-red-${i}`).className = "pick-card";
-            document.getElementById(`slot-red-${i}`).innerHTML = `<span>Pick ${i}</span>`;
-        }
-
-        document.getElementById("display-map-name").textContent = `Map: ${map}`;
-        document.getElementById("display-first-pick").textContent = `First Pick: ${firstPick === 'blue' ? 'Blue Team (You)' : 'Red Team (AI)'}`;
-        document.getElementById("setup-dock").style.opacity = "0.4";
-
-        const actionBtn = document.getElementById("action-trigger");
-        actionBtn.disabled = false;
-        actionBtn.textContent = "ВЫБРАТЬ БАН 1";
-        
-        if (firstPick === "blue") {
-            order = [
-                { team: "blue", slot: 1 }, { team: "red", slot: 1 }, { team: "red", slot: 2 },
-                { team: "blue", slot: 2 }, { team: "blue", slot: 3 }, { team: "red", slot: 3 }
+        if(state.firstPick === 'blue') {
+            draftSequence = [
+                { action: 'ban', team: 'blue', idx: 0 }, { action: 'ban', team: 'blue', idx: 1 }, { action: 'ban', team: 'blue', idx: 2 },
+                { action: 'ban', team: 'red', idx: 0 },  { action: 'ban', team: 'red', idx: 1 },  { action: 'ban', team: 'red', idx: 2 },
+                { action: 'pick', team: 'blue', idx: 0 },
+                { action: 'pick', team: 'red', idx: 0 },  { action: 'pick', team: 'red', idx: 1 },
+                { action: 'pick', team: 'blue', idx: 1 }, { action: 'blue', team: 'blue', idx: 2 }, // Исправлен экшен
+                { action: 'pick', team: 'blue', idx: 1 }, { action: 'pick', team: 'blue', idx: 2 },
+                { action: 'pick', team: 'red', idx: 2 }
             ];
         } else {
-            order = [
-                { team: "red", slot: 1 }, { team: "blue", slot: 1 }, { team: "blue", slot: 2 },
-                { team: "red", slot: 2 }, { team: "red", slot: 3 }, { team: "blue", slot: 3 }
+            draftSequence = [
+                { action: 'ban', team: 'red', idx: 0 },  { action: 'ban', team: 'red', idx: 1 },  { action: 'ban', team: 'red', idx: 2 },
+                { action: 'ban', team: 'blue', idx: 0 }, { action: 'ban', team: 'blue', idx: 1 }, { action: 'ban', team: 'blue', idx: 2 },
+                { action: 'pick', team: 'red', idx: 0 },
+                { action: 'pick', team: 'blue', idx: 0 }, { action: 'pick', team: 'blue', idx: 1 },
+                { action: 'pick', team: 'red', idx: 1 },  { action: 'pick', team: 'red', idx: 2 },
+                { action: 'pick', team: 'blue', idx: 2 }
             ];
         }
-    }
 
-    function openSelectionModal() {
-        const modal = document.getElementById("pool-modal");
-        const root = document.getElementById("modal-brawlers-root");
-        const title = document.getElementById("modal-title-text");
-
-        title.textContent = state === "banning" ? `Выбери персонажа для БАНА №${currentBanIndex + 1}` : `Выбери бравлера в СЛОТ`;
-
-        root.innerHTML = "";
-        brawlersPool.forEach(hero => {
-            const tile = document.createElement("div");
-            tile.className = `brawler-tile`;
-            
-            const img = document.createElement("img");
-            img.src = hero.avatar;
-            img.alt = hero.name;
-
-            const nameSpan = document.createElement("span");
-            nameSpan.textContent = hero.name;
-
-            tile.appendChild(img);
-            tile.appendChild(nameSpan);
-
-            if (usedBrawlers.has(hero.name.toLowerCase())) {
-                tile.classList.add("disabled");
-            } else {
-                tile.onclick = () => selectBrawlerHandler(hero);
-            }
-            root.appendChild(tile);
+        // Чистим старые картинки в слотах перед началом нового драфта
+        document.querySelectorAll('.ban-box, .pick-box img').forEach(el => {
+            if(el.tagName === 'IMG') el.src = '';
+            else el.innerHTML = '';
+            el.classList.remove('banned', 'filled', 'blue-filled', 'red-filled');
+        });
+        document.querySelectorAll('.pick-box span').forEach((span, i) => {
+            span.textContent = `Slot ${ (i % 3) + 1 }`;
         });
 
-        modal.classList.add("open");
+        executeCurrentSequenceStep();
     }
 
-    function closeSelectionModal() {
-        document.getElementById("pool-modal").classList.remove("open");
-    }
-
-    function selectBrawlerHandler(hero) {
-        closeSelectionModal();
-        const nameLower = hero.name.toLowerCase();
-
-        if (state === "banning") {
-            blueBans.push(hero.name);
-            usedBrawlers.add(nameLower);
-
-            const slot = document.getElementById(`blue-ban-${currentBanIndex}`);
-            slot.innerHTML = `<img src="${hero.avatar}" alt="${hero.name}">`;
-            slot.className = "ban-slot filled";
-
-            currentBanIndex++;
-
-            if (currentBanIndex < 3) {
-                document.getElementById("action-trigger").textContent = `ВЫБРАТЬ БАН ${currentBanIndex + 1}`;
-            } else {
-                processAiBans();
-            }
-        } else if (state === "drafting") {
-            const current = order[currentStep];
-            bluePicks.push(hero.name);
-            usedBrawlers.add(nameLower);
-
-            const slotEl = document.getElementById(`slot-blue-${current.slot}`);
-            slotEl.innerHTML = `<img src="${hero.avatar}" alt="${hero.name}"><span>${hero.name}</span>`;
-            slotEl.className = "pick-card filled-blue";
-
-            currentStep++;
-            processNextDraftStep();
-        }
-    }
-
-    function processAiBans() {
-        const map = document.getElementById("map-select").value;
-        const mapData = mapMetaDb[map] || { bans: ["Clancy", "Frank", "Gale"], meta: ["Colt"] };
-        const playerBansLower = blueBans.map(b => b.toLowerCase());
-
-        redBans = [];
-        for (let targetBan of mapData.bans) {
-            if (!playerBansLower.includes(targetBan.toLowerCase())) {
-                redBans.push(targetBan);
-            }
-            if (redBans.length === 3) break;
-        }
-
-        const backupBans = ["Clancy", "Frank", "Gale", "Cordelius", "Rico"];
-        for (let backup of backupBans) {
-            if (redBans.length === 3) break;
-            if (!playerBansLower.includes(backup.toLowerCase()) && !redBans.map(x=>x.toLowerCase()).includes(backup.toLowerCase())) {
-                redBans.push(backup);
-            }
-        }
-
-        for(let i=0; i<3; i++) {
-            const rSlot = document.getElementById(`red-ban-${i}`);
-            const heroData = brawlersPool.find(b => b.name.toLowerCase() === redBans[i].toLowerCase()) || brawlersPool[0];
-            rSlot.innerHTML = `<img src="${heroData.avatar}" alt="${heroData.name}">`;
-            rSlot.className = "ban-slot filled";
-            usedBrawlers.add(redBans[i].toLowerCase());
-        }
-
-        state = "drafting";
-        currentStep = 0;
-        processNextDraftStep();
-    }
-
-    function processNextDraftStep() {
-        if (currentStep >= order.length) {
-            finishDraft();
+    function executeCurrentSequenceStep() {
+        if(state.stepIndex >= draftSequence.length) {
+            finalizeAnalysisReport();
             return;
         }
 
-        const current = order[currentStep];
-        document.querySelectorAll('.pick-card').forEach(s => s.classList.remove('active'));
+        const current = draftSequence[state.stepIndex];
+        document.querySelectorAll('.pick-box').forEach(el => el.classList.remove('active'));
+        
+        if(current.action === 'pick') {
+            const targetPickBox = document.getElementById(`${current.team}-pick-${current.idx}`);
+            if(targetPickBox) targetPickBox.classList.add('active');
+        }
 
-        if (current.team === "blue") {
-            const activeSlot = document.getElementById(`slot-blue-${current.slot}`);
-            activeSlot.classList.add('active');
-            
-            const actionBtn = document.getElementById("action-trigger");
-            actionBtn.disabled = false;
-            actionBtn.textContent = `ПИКНУТЬ В СЛОТ ${current.slot}`;
+        if(current.team === 'blue') {
+            document.getElementById("current-task-text").textContent = current.action === 'ban' ? `Твой черед: Забань бравлера (${current.idx + 1}/3)` : `Твой черед: Выбери персонажа в слот №${current.idx + 1}`;
+            renderInteractivePool();
         } else {
-            const activeSlot = document.getElementById(`slot-red-${current.slot}`);
-            activeSlot.classList.add('active');
-            
-            const actionBtn = document.getElementById("action-trigger");
-            actionBtn.disabled = true;
-            actionBtn.textContent = "Бот подбирает контрпик...";
-
-            setTimeout(() => {
-                makeAiPick(current.slot);
-            }, 800);
+            document.getElementById("current-task-text").textContent = `ИИ рассчитывает оптимальный ход...`;
+            document.getElementById("pool-grid-target").innerHTML = ""; 
+            setTimeout(() => { executeAiDecision(current) }, 700);
         }
     }
 
-    function makeAiPick(slot) {
-        const map = document.getElementById("map-select").value;
-        const pool = (mapMetaDb[map] ? mapMetaDb[map].meta : ["Colt"]);
-        
-        let aiChoice = "Colt"; 
-        for (let hero of pool) {
-            if (!usedBrawlers.has(hero.toLowerCase())) { aiChoice = hero; break; }
-        }
-        if (aiChoice === "Colt" && usedBrawlers.has("colt")) {
-            const emergencyPool = ["Max", "Gale", "Spike", "Cordelius"];
-            for (let h of emergencyPool) {
-                if (!usedBrawlers.has(h.toLowerCase())) { aiChoice = h; break; }
+    function renderInteractivePool() {
+        const grid = document.getElementById("pool-grid-target");
+        grid.innerHTML = "";
+
+        const mapMeta = metaWeights[state.map] || { tierS: [] };
+        const enemyLatestPick = state.redPicks[state.redPicks.length - 1];
+        const counterList = (mapMeta.counters && enemyLatestPick) ? (mapMeta.counters[enemyLatestPick.toLowerCase()] || []) : [];
+
+        rawBrawlers.forEach(b => {
+            const bNameLower = b.name.toLowerCase();
+            const isUsed = state.blueBans.includes(b.name) || state.redBans.includes(b.name) || state.bluePicks.includes(b.name) || state.redPicks.includes(b.name);
+
+            const card = document.createElement("div");
+            card.className = "hero-card";
+            // Используем стабильный CDN аватарок по ID
+            const avatarUrl = `https://cdn-old.brawlify.com/brawler-bs/${b.id}.png`;
+            card.innerHTML = `<img src="${avatarUrl}"><span>${b.name}</span>`;
+
+            if(isUsed) {
+                card.classList.add("locked");
+            } else {
+                if(mapMeta.tierS.map(x => x.toLowerCase()).includes(bNameLower)) {
+                    card.classList.add("recommended-s");
+                } else if(counterList.map(x => x.toLowerCase()).includes(bNameLower)) {
+                    card.classList.add("recommended-counter");
+                }
+                card.onclick = () => handleUserSelection(b.name, avatarUrl);
             }
-        }
-
-        redPicks.push(aiChoice);
-        usedBrawlers.add(aiChoice.toLowerCase());
-
-        const heroData = brawlersPool.find(b => b.name.toLowerCase() === aiChoice.toLowerCase()) || brawlersPool[0];
-        const slotEl = document.getElementById(`slot-red-${slot}`);
-        slotEl.innerHTML = `<img src="${heroData.avatar}" alt="${heroData.name}"><span>${heroData.name}</span>`;
-        slotEl.className = "pick-card filled-red";
-
-        currentStep++;
-        processNextDraftStep();
-    }
-
-    function finishDraft() {
-        state = "finished";
-        const actionBtn = document.getElementById("action-trigger");
-        actionBtn.disabled = true;
-        actionBtn.textContent = "ДРАФТ ЗАВЕРШЕН";
-
-        const map = document.getElementById("map-select").value;
-        const myPicksLow = bluePicks.map(p => p.toLowerCase());
-        
-        let winRate = 50; 
-        let draftGrade = "B";
-        let mapType = "open"; 
-
-        if (["Sneaky Fields", "Double Swoosh"].includes(map)) mapType = "bushy";
-        if (["Center Stage", "Gem Fort", "Parallel Plays"].includes(map)) mapType = "closed";
-
-        let mapScore = 0;
-        myPicksLow.forEach(pick => {
-            if (mapType === "open") {
-                if (["piper", "angelo", "nani", "mandy", "belle", "brock", "colt", "byron"].includes(pick)) mapScore += 15;
-            }
-            if (mapType === "bushy") {
-                if (["rosa", "gale", "buster", "tara", "lily", "surge"].includes(pick)) mapScore += 15;
-            }
+            grid.appendChild(card);
         });
-        winRate += mapScore;
 
-        winRate = Math.max(5, Math.min(95, winRate));
-
-        if (winRate >= 80) draftGrade = "S+ (Полное преимущество)";
-        else if (winRate >= 65) draftGrade = "A (Отличный контрпик)";
-        else if (winRate >= 45) draftGrade = "B (Равные шансы)";
-        else draftGrade = "C (Тяжелый матчап)";
-
-        let html = `
-            <div class="analytics-grid">
-                <div class="metric-tile" style="border-left: 5px solid ${winRate >= 50 ? '#52c41a' : '#ff4a5a'}">
-                    <div style="color: var(--text-muted); font-size: 12px; text-transform: uppercase;">Расчетный шанс на победу</div>
-                    <div style="font-size: 38px; font-weight: bold; color: ${winRate >= 50 ? '#52c41a' : '#ff4a5a'}">${winRate}%</div>
-                </div>
-                <div class="metric-tile" style="border-left: 5px solid var(--accent-yellow)">
-                    <div style="color: var(--text-muted); font-size: 12px; text-transform: uppercase;">Итоговый ранг сборки</div>
-                    <div style="font-size: 20px; font-weight: bold; color: var(--accent-yellow); margin-top: 5px;">${draftGrade}</div>
-                </div>
-            </div>
-            <h3 style="color: var(--accent-yellow); font-size: 16px; margin-top: 20px;">📋 Тактический разбор линий:</h3>
-            <ul style="padding-left: 20px; font-family: sans-serif; font-size: 14px; line-height: 1.6;">
-                <li>🤖 <strong>Тактика соперника:</strong> ИИ выставил закрывающий пик [<em>${redPicks.join(", ")}</em>], ориентируясь строго на геометрию карты <strong>${map}</strong>.</li>
-            </ul>
-        `;
-
-        document.getElementById("analytics-root").innerHTML = html;
-        document.getElementById("analytics-section").style.display = "block";
+        const currentTask = draftSequence[state.stepIndex];
+        if (currentTask.action === 'pick') {
+            if (counterList.length > 0) {
+                document.getElementById("ai-advice-text").innerHTML = `💡 <strong>Контрпик!</strong> Оппонент взял <strong>${enemyLatestPick}</strong>. Бравлеры с зеленой меткой контрят его механику.`;
+            } else {
+                document.getElementById("ai-advice-text").innerHTML = `💡 Для карты <strong>${state.map}</strong> приоритетными являются бравлеры, подсвеченные золотым цветом (META).`;
+            }
+        } else {
+            document.getElementById("ai-advice-text").innerHTML = "Забаньте персонажей, ломающих вашу позиционку на текущей карте.";
+        }
     }
+
+    function handleUserSelection(name, avatar) {
+        const current = draftSequence[state.stepIndex];
+        
+        if(current.action === 'ban') {
+            state.blueBans.push(name);
+            const slot = document.getElementById(`blue-ban-${current.idx}`);
+            slot.innerHTML = `<img src="${avatar}">`;
+            slot.classList.add("banned");
+        } else {
+            state.bluePicks.push(name);
+            const slot = document.getElementById(`blue-pick-${current.idx}`);
+            slot.querySelector('img').src = avatar;
+            slot.querySelector('span').textContent = name;
+            slot.classList.add("filled", "blue-filled");
+        }
+
+        state.stepIndex++;
+        executeCurrentSequenceStep();
+    }
+
+    function executeAiDecision(task) {
+        const mapMeta = metaWeights[state.map] || { tierS: ["Colt", "Brock"] };
+        let chosenName = "";
+        const allUsed = [...state.blueBans, ...state.redBans, ...state.bluePicks, ...state.redPicks];
+
+        if(task.action === 'ban') {
+            const primeBans = ["Clancy", "Frank", "Gale", "Cordelius", "Rico"];
+            for(let b of primeBans) {
+                if(!allUsed.includes(b)) { chosenName = b; break; }
+            }
+        } else {
+            const playerLatest = state.bluePicks[state.bluePicks.length - 1];
+            const counters = mapMeta.counters && playerLatest ? (mapMeta.counters[playerLatest.toLowerCase()] || []) : [];
+            
+            for(let c of counters) {
+                const found = rawBrawlers.find(x => x.name.toLowerCase() === c.toLowerCase());
+                if(found && !allUsed.includes(found.name)) { chosenName = found.name; break; }
+            }
+
+            if(!chosenName) {
+                for(let m of mapMeta.tierS) {
+                    if(!allUsed.includes(m)) { chosenName = m; break; }
+                }
+            }
+        }
+
+        if(!chosenName) {
+            const backup = rawBrawlers.find(x => !allUsed.includes(x.name));
+            chosenName = backup ? backup.name : "Colt";
+        }
+
+        const heroData = rawBrawlers.find(x => x.name === chosenName) || rawBrawlers[0];
+        const avatarUrl = `https://cdn-old.brawlify.com/brawler-bs/${heroData.id}.png`;
+
+        if(task.action === 'ban') {
+            state.redBans.push(chosenName);
+            const slot = document.getElementById(`red-ban-${task.idx}`);
+            slot.innerHTML = `<img src="${avatarUrl}">`;
+            slot.classList.add("banned");
+        } else {
+            state.redPicks.push(chosenName);
+            const slot = document.getElementById(`red-pick-${task.idx}`);
+            slot.querySelector('img').src = avatarUrl;
+            slot.querySelector('span').textContent = chosenName;
+            slot.classList.add("filled", "red-filled");
+        }
+
+        state.stepIndex++;
+        executeCurrentSequenceStep();
+    }
+
+    function finalizeAnalysisReport() {
+        document.getElementById("current-task-text").textContent = "Анализ завершен!";
+        document.getElementById("pool-grid-target").innerHTML = "";
+        
+        let score = 50;
+        const mapMeta = metaWeights[state.map] || { tierS: [] };
+        
+        state.bluePicks.forEach(p => {
+            if(mapMeta.tierS.includes(p)) score += 15;
+        });
+
+        score = Math.max(15, Math.min(95, score));
+
+        document.getElementById("ai-advice-text").innerHTML = `
+            <div style="font-size: 18px; font-weight: bold; color: var(--accent-yellow); margin-bottom: 10px;">📊 МАТЕМАТИЧЕСКИЙ СКАУТИНГ</div>
+            Шанс твоего сетапа на победу: <strong>${score}%</strong>.<br>
+            Твои пики: <em>${state.bluePicks.join(', ')}</em>.<br>Пики бота: <em>${state.redPicks.join(', ')}</em>.
+        `;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        syncMapsList();
+    });
 </script>
+
 </body>
 </html>
