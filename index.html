@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DEEP DRAFT V4.0.0 (FULL LIVE API)</title>
+    <title>DEEP DRAFT V4.1.0 (FIXED LIVE API)</title>
     <style>
         :root {
             --bg-main: #19162c;
@@ -86,7 +86,13 @@
             letter-spacing: 1px;
         }
 
-        .start-btn:hover {
+        .start-btn:disabled {
+            background: #423d66;
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .start-btn:not(:disabled):hover {
             transform: scale(1.03);
             filter: brightness(1.1);
         }
@@ -250,10 +256,12 @@
             justify-content: center;
             padding: 20px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
         }
 
-        .map-render-img { max-height: 340px; width: auto; object-fit: contain; border-radius: 12px; display: none; }
-        .map-fallback-box { text-align: center; padding: 20px; background: #19162c; border: 2px solid var(--panel-border); border-radius: 16px; width: 85%; }
+        .map-render-img { max-height: 340px; width: auto; object-fit: contain; border-radius: 12px; display: none; z-index: 2; }
+        .map-fallback-box { text-align: center; padding: 20px; background: #19162c; border: 2px solid var(--panel-border); border-radius: 16px; width: 85%; z-index: 1; }
 
         .control-dock {
             background: var(--panel-bg);
@@ -371,6 +379,7 @@
             border-radius: 24px;
             padding: 25px;
             display: none;
+            margin-top: 20px;
         }
 
         .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
@@ -413,7 +422,7 @@
                 <option value="red">Красная команда (ИИ)</option>
             </select>
         </div>
-        <button class="start-btn" id="start-btn-el" onclick="startDraftWorkflow()" disabled>Загрузка API...</button>
+        <button class="start-btn" id="start-btn-el" onclick="startDraftWorkflow()" disabled>Синхронизация базы...</button>
     </div>
 
     <div class="main-draft-grid">
@@ -443,7 +452,7 @@
                 <img src="" alt="Map Layout" class="map-render-img" id="map-img-element" onload="onMapLoadSuccess()" onerror="onMapLoadError()">
                 <div class="map-fallback-box" id="map-fallback-view">
                     <div style="color: var(--text-muted); font-size: 14px; text-transform:uppercase; margin-bottom: 8px;">Анализ структуры</div>
-                    <div id="fallback-tactic-text" style="font-family: sans-serif; font-size: 14px; line-height: 1.4;">Ожидание подключения к серверу Brawlify...</div>
+                    <div id="fallback-tactic-text" style="font-family: sans-serif; font-size: 14px; line-height: 1.4;">Запуск протоколов обхода CORS...</div>
                 </div>
             </div>
 
@@ -483,7 +492,6 @@
 </div>
 
 <script>
-    // Глобальный динамический массив, который заполнится через HTTP-запрос к API
     let brawlersPool = [];
 
     const mapsData = {
@@ -540,12 +548,12 @@
         "Open Business": "Открытые подходы к зоне. Контролируется стрелками и Gale."
     };
 
-    const mapImageSlugs = {
-        "Center Stage": "center-stage", "Pinball Dreams": "pinball-dreams", "Sneaky Fields": "sneaky-fields", "Triple Dribble": "triple-dribble",
-        "Double Swoosh": "double-swoosh", "Gem Fort": "gem-fort", "Hard Rock Mine": "hard-rock-mine", "Undermine": "undermine",
-        "Belles Rock": "belles-rock", "Flaring Phoenix": "flaring-phoenix", "New Horizons": "new-horizons", "Out in the Open": "out-in-the-open",
-        "Bridge Too Far": "bridge-too-far", "Hot Potato": "hot-potato", "Kaboom Canyon": "kaboom-canyon", "Safe Zone": "safe-zone",
-        "Dueling Beetles": "dueling-beetles", "Parallel Plays": "parallel-plays", "Ring of Fire": "ring-of-fire", "Open Business": "open-business"
+    const mapImageIds = {
+        "Center Stage": "15000155", "Pinball Dreams": "15000171", "Sneaky Fields": "15000019", "Triple Dribble": "15000085",
+        "Double Swoosh": "15000014", "Gem Fort": "15000135", "Hard Rock Mine": "15000001", "Undermine": "15000013",
+        "Belles Rock": "15000373", "Flaring Phoenix": "15000374", "New Horizons": "15000725", "Out in the Open": "15000490",
+        "Bridge Too Far": "15000213", "Hot Potato": "15000094", "Kaboom Canyon": "15000023", "Safe Zone": "15000038",
+        "Dueling Beetles": "15000287", "Parallel Plays": "15000224", "Ring of Fire": "15000212", "Open Business": "15000813"
     };
 
     let order = [];
@@ -555,29 +563,36 @@
     let state = "setup"; 
     let currentBanIndex = 0;
 
-    // АСИНХРОННАЯ ПОДГРУЗКА ВСЕХ ПЕРСОНАЖЕЙ ЧЕРЕЗ PUBLIC BRAWLIFY API
+    // СТАБИЛЬНЫЙ ПУБЛИЧНЫЙ ОБХОД БЛОКИРОВОК КОРНЕВОГО API
     async function loadLiveBrawlersData() {
+        // Добавляем CORS-прокси для обхода ограничений GitHub Pages
+        const proxyUrl = "https://api.allorigins.win/get?url=";
+        const targetUrl = encodeURIComponent("https://api.brawlify.com/v1/brawlers");
+        
         try {
-            const response = await fetch('https://api.brawlify.com/v1/brawlers');
-            const json = await response.json();
+            const response = await fetch(`${proxyUrl}${targetUrl}`);
+            const rawJson = await response.json();
+            const json = JSON.parse(rawJson.contents);
             
             if (json && json.list) {
-                // Преобразуем полученные по HTTP данные в нужный нам формат
-                brawlersPool = json.list.map(item => ({
-                    name: item.name,
-                    id: item.id,
-                    avatar: item.imageUrl
-                })).sort((a, b) => a.name.localeCompare(b.name));
+                brawlersPool = json.list.map(item => {
+                    // Используем защищенное хранилище игровых ресурсов для 100% прогрузки аватарок
+                    let secureAvatar = `https://cdn-old.brawlify.com/brawler-bs/${item.id}.png`;
+                    return {
+                        name: item.name,
+                        id: item.id,
+                        avatar: secureAvatar
+                    };
+                }).sort((a, b) => a.name.localeCompare(b.name));
 
-                // Разблокируем интерфейс после успешной прогрузки
                 const startBtn = document.getElementById("start-btn-el");
                 startBtn.disabled = false;
-                startBtn.textContent = "Запустить симуляцию";
-                document.getElementById("fallback-tactic-text").innerHTML = "Выберите режим и запустите симуляцию драфта.";
+                startBtn.textContent = "ЗАПУСТИТЬ СИМУЛЯЦИЮ";
+                document.getElementById("fallback-tactic-text").innerHTML = "Синхронизация успешна! Нажмите кнопку выше для старта.";
             }
         } catch (error) {
-            console.error("Ошибка HTTP запроса к API:", error);
-            document.getElementById("fallback-tactic-text").innerHTML = "<span style='color:red;'>Ошибка загрузки базы бравлеров. Проверьте интернет.</span>";
+            console.error("Проблема рендеринга API:", error);
+            document.getElementById("fallback-tactic-text").innerHTML = "<span style='color:#ff4a5a;'>Сбой CORS. Перезагрузите страницу или отключите жесткие плагины защиты.</span>";
         }
     }
 
@@ -601,11 +616,11 @@
             document.getElementById("fallback-tactic-text").innerHTML = mapTactics[mapSelect];
         }
         
-        const slug = mapImageSlugs[mapSelect];
-        if (slug) {
+        const mapId = mapImageIds[mapSelect];
+        if (mapId) {
             imgEl.style.display = "none";
             fallbackEl.style.display = "block";
-            imgEl.src = `https://cdn.brawlify.com/maps/regular/${slug}.png`;
+            imgEl.src = `https://cdn-old.brawlify.com/map/${mapId}.png`;
         }
     }
 
@@ -619,7 +634,6 @@
         document.getElementById("map-fallback-view").style.display = "block";
     }
 
-    // Инициализация при старте страницы
     document.addEventListener("DOMContentLoaded", () => { 
         updateMaps(); 
         loadLiveBrawlersData();
